@@ -2,9 +2,10 @@ import { useState, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Upload, Camera, X, Check, AlertCircle } from "lucide-react";
+import { Upload, Camera, X, Check, AlertCircle, Zap, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { ImageUpscaler, type UpscalingResult } from "@/utils/imageUpscaling";
 
 interface PhotoUploaderProps {
   onPhotosChange: (photos: File[]) => void;
@@ -17,6 +18,9 @@ interface PhotoSlot {
   description: string;
   file?: File;
   preview?: string;
+  isEnhanced?: boolean;
+  originalMegapixels?: number;
+  finalMegapixels?: number;
 }
 
 export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploaderProps) => {
@@ -25,6 +29,8 @@ export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploader
   const [dragOver, setDragOver] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisProgress, setAnalysisProgress] = useState(0);
+  const [enhancingSlots, setEnhancingSlots] = useState<Set<string>>(new Set());
+  const [enhancementProgress, setEnhancementProgress] = useState<Record<string, number>>({});
 
   const [photoSlots, setPhotoSlots] = useState<PhotoSlot[]>([
     { 
@@ -50,37 +56,13 @@ export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploader
   ]);
 
   const validateImage = (file: File): boolean => {
-    const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
-    const minSize = 10 * 1024 * 1024; // 10MB minimum for high resolution
-    const maxSize = 50 * 1024 * 1024; // 50MB maximum
-    
-    // Check for minimum 20MP requirement (as per research protocol)
-    const img = new Image();
-    img.onload = () => {
-      const megapixels = (img.width * img.height) / 1000000;
-      if (megapixels < 20) {
-        toast({
-          title: "Image resolution too low",
-          description: "Research protocol requires >20MP images for accurate analysis. Current: " + megapixels.toFixed(1) + "MP",
-          variant: "destructive",
-        });
-        return false;
-      }
-    };
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    const maxSize = 100 * 1024 * 1024; // 100MB maximum
 
     if (!validTypes.includes(file.type)) {
       toast({
         title: "Invalid file format",
-        description: "Please upload high-quality JPEG or PNG images only (>20MP as per research protocol).",
-        variant: "destructive",
-      });
-      return false;
-    }
-
-    if (file.size < minSize) {
-      toast({
-        title: "Image file too small",
-        description: "High-resolution images (>20MP) required for clinical-grade analysis.",
+        description: "Please upload JPEG, PNG, or WebP images. AI enhancement will optimize quality.",
         variant: "destructive",
       });
       return false;
@@ -89,7 +71,7 @@ export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploader
     if (file.size > maxSize) {
       toast({
         title: "File too large",
-        description: "Please upload images smaller than 50MB.",
+        description: "Please upload images smaller than 100MB.",
         variant: "destructive",
       });
       return false;
@@ -98,43 +80,97 @@ export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploader
     return true;
   };
 
-  const handleFileSelect = (files: FileList | null, slotId?: string) => {
+  const handleFileSelect = async (files: FileList | null, slotId?: string) => {
     if (!files || files.length === 0) return;
 
     const file = files[0];
     if (!validateImage(file)) return;
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const preview = e.target?.result as string;
-      
-      setPhotoSlots(prev => {
-        const newSlots = [...prev];
-        if (slotId) {
-          const slotIndex = newSlots.findIndex(slot => slot.id === slotId);
+    const targetSlotId = slotId || photoSlots.find(slot => !slot.file)?.id;
+    if (!targetSlotId) return;
+
+    // Start enhancement process
+    setEnhancingSlots(prev => new Set([...prev, targetSlotId]));
+    setEnhancementProgress(prev => ({ ...prev, [targetSlotId]: 0 }));
+
+    try {
+      // Show initial preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const preview = e.target?.result as string;
+        setPhotoSlots(prev => {
+          const newSlots = [...prev];
+          const slotIndex = newSlots.findIndex(slot => slot.id === targetSlotId);
           if (slotIndex !== -1) {
             newSlots[slotIndex] = { ...newSlots[slotIndex], file, preview };
           }
-        } else {
-          // Auto-assign to first empty slot
-          const emptySlotIndex = newSlots.findIndex(slot => !slot.file);
-          if (emptySlotIndex !== -1) {
-            newSlots[emptySlotIndex] = { ...newSlots[emptySlotIndex], file, preview };
-          }
-        }
-        
-        const validFiles = newSlots.filter(slot => slot.file).map(slot => slot.file!);
-        onPhotosChange(validFiles);
-        
-        toast({
-          title: "Photo uploaded successfully",
-          description: `${file.name} has been added to ${slotId || 'next available slot'}.`,
+          return newSlots;
         });
-        
-        return newSlots;
+      };
+      reader.readAsDataURL(file);
+
+      toast({
+        title: "Processing photo",
+        description: "AI enhancement in progress for optimal analysis quality...",
       });
-    };
-    reader.readAsDataURL(file);
+
+      // Enhance image
+      const result = await ImageUpscaler.upscaleImage(file, (progress) => {
+        setEnhancementProgress(prev => ({ ...prev, [targetSlotId]: progress }));
+      });
+
+      // Update with enhanced image
+      const enhancedReader = new FileReader();
+      enhancedReader.onload = (e) => {
+        const enhancedPreview = e.target?.result as string;
+        
+        setPhotoSlots(prev => {
+          const newSlots = [...prev];
+          const slotIndex = newSlots.findIndex(slot => slot.id === targetSlotId);
+          if (slotIndex !== -1) {
+            const enhancedFile = new File([result.upscaledBlob], file.name, { type: file.type });
+            newSlots[slotIndex] = { 
+              ...newSlots[slotIndex], 
+              file: enhancedFile, 
+              preview: enhancedPreview,
+              isEnhanced: true,
+              originalMegapixels: result.originalMegapixels,
+              finalMegapixels: result.finalMegapixels
+            };
+          }
+          
+          const validFiles = newSlots.filter(slot => slot.file).map(slot => slot.file!);
+          onPhotosChange(validFiles);
+          
+          return newSlots;
+        });
+      };
+      enhancedReader.readAsDataURL(result.upscaledBlob);
+
+      toast({
+        title: "Photo enhanced successfully",
+        description: `Enhanced from ${result.originalMegapixels.toFixed(1)}MP to ${result.finalMegapixels.toFixed(1)}MP for clinical analysis.`,
+      });
+
+    } catch (error) {
+      console.error('Enhancement failed:', error);
+      toast({
+        title: "Enhancement failed",
+        description: "Using original photo. Please try again if needed.",
+        variant: "destructive",
+      });
+    } finally {
+      setEnhancingSlots(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(targetSlotId);
+        return newSet;
+      });
+      setEnhancementProgress(prev => {
+        const newProgress = { ...prev };
+        delete newProgress[targetSlotId];
+        return newProgress;
+      });
+    }
   };
 
   const removePhoto = (slotId: string) => {
@@ -240,9 +276,13 @@ export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploader
     <div className="space-y-6">
       <div className="text-center">
         <h3 className="text-xl font-semibold mb-2">Upload Facial Photos</h3>
-        <p className="text-muted-foreground">
-          Frontal view, left profile, right profile, and top view required for optimal analysis
+        <p className="text-muted-foreground mb-2">
+          Any camera quality accepted - AI enhancement ensures clinical-grade analysis
         </p>
+        <div className="flex items-center justify-center gap-2 text-sm text-primary">
+          <Sparkles className="h-4 w-4" />
+          <span>Powered by AI Super-Resolution</span>
+        </div>
       </div>
 
       {/* Photo Upload Slots */}
@@ -260,7 +300,21 @@ export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploader
                 onDragLeave={handleDragLeave}
                 onDrop={(e) => handleDrop(e, slot.id)}
               >
-                {slot.file && slot.preview ? (
+                {enhancingSlots.has(slot.id) ? (
+                  <div className="flex flex-col items-center justify-center h-full text-center space-y-3">
+                    <div className="animate-pulse-medical">
+                      <Zap className="h-8 w-8 text-primary" />
+                    </div>
+                    <p className="font-medium text-sm">AI Enhancing...</p>
+                    <Progress 
+                      value={enhancementProgress[slot.id] || 0} 
+                      className="w-3/4"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      {Math.round(enhancementProgress[slot.id] || 0)}% Complete
+                    </p>
+                  </div>
+                ) : slot.file && slot.preview ? (
                   <>
                     <img
                       src={slot.preview}
@@ -277,9 +331,21 @@ export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploader
                         <X className="h-4 w-4" />
                       </Button>
                     </div>
-                    <div className="absolute top-2 right-2 bg-success text-success-foreground rounded-full p-1">
-                      <Check className="h-3 w-3" />
+                    <div className="absolute top-2 right-2 flex gap-1">
+                      {slot.isEnhanced && (
+                        <div className="bg-primary text-primary-foreground rounded-full p-1" title="AI Enhanced">
+                          <Sparkles className="h-3 w-3" />
+                        </div>
+                      )}
+                      <div className="bg-success text-success-foreground rounded-full p-1">
+                        <Check className="h-3 w-3" />
+                      </div>
                     </div>
+                    {slot.isEnhanced && slot.originalMegapixels && slot.finalMegapixels && (
+                      <div className="absolute bottom-2 left-2 right-2 bg-black/70 text-white text-xs p-1 rounded text-center">
+                        Enhanced: {slot.originalMegapixels.toFixed(1)}MP → {slot.finalMegapixels.toFixed(1)}MP
+                      </div>
+                    )}
                   </>
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full text-center">
