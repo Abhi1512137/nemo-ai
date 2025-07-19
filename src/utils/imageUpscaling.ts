@@ -65,7 +65,10 @@ export class ImageUpscaler {
       // Calculate required upscale ratio to reach TARGET_MEGAPIXELS
       const targetPixels = TARGET_MEGAPIXELS * 1000000;
       const currentPixels = originalDimensions.width * originalDimensions.height;
-      const requiredRatio = Math.sqrt(targetPixels / currentPixels);
+      let requiredRatio = Math.sqrt(targetPixels / currentPixels);
+      
+      // Add a small buffer to ensure we reach at least 20MP
+      requiredRatio = requiredRatio * 1.02; // 2% buffer to account for rounding
       
       // Ensure we don't exceed maximum dimensions
       const maxDimensionRatio = MAX_DIMENSION / Math.max(originalDimensions.width, originalDimensions.height);
