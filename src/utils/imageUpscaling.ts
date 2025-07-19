@@ -75,14 +75,20 @@ export class ImageUpscaler {
       
       onProgress?.(50);
       
-      // Use AI upscaling for better quality
+      // Skip AI upscaling if image is too large to prevent hanging
+      const isLargeImage = originalDimensions.width * originalDimensions.height > 16000000; // 16MP threshold
       let upscaledBlob: Blob;
       
-      if (upscaleRatio > 2) {
+      if (isLargeImage || upscaleRatio < 1.5) {
+        // Use fast canvas upscaling for large images or small ratios
+        console.log('Using fast canvas upscaling for performance');
+        upscaledBlob = await this.canvasUpscale(imageElement, upscaleRatio);
+        onProgress?.(90);
+      } else if (upscaleRatio > 2) {
         // Multi-stage upscaling for large ratios
         upscaledBlob = await this.multiStageUpscale(imageElement, upscaleRatio, onProgress);
       } else {
-        // Single-stage AI upscaling
+        // Single-stage AI upscaling for moderate ratios
         upscaledBlob = await this.aiUpscale(imageElement, upscaleRatio, onProgress);
       }
       

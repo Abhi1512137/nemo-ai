@@ -114,10 +114,16 @@ export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploader
         description: "AI enhancement in progress for optimal analysis quality...",
       });
 
-      // Enhance image
-      const result = await ImageUpscaler.upscaleImage(file, (progress) => {
+      // Enhance image with timeout and better error handling
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Enhancement timeout after 30 seconds')), 30000)
+      );
+      
+      const enhancementPromise = ImageUpscaler.upscaleImage(file, (progress) => {
         setEnhancementProgress(prev => ({ ...prev, [targetSlotId]: progress }));
       });
+
+      const result = await Promise.race([enhancementPromise, timeoutPromise]) as any;
 
       // Update with enhanced image
       const enhancedReader = new FileReader();
