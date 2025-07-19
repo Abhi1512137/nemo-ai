@@ -218,28 +218,6 @@ export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploader
       return;
     }
 
-    // Validate photo quality and composition
-    for (const slot of filledSlots) {
-      if (slot.file) {
-        const img = new Image();
-        img.src = slot.preview!;
-        await new Promise(resolve => {
-          img.onload = () => {
-            const megapixels = (img.width * img.height) / 1000000;
-            if (megapixels < 20) {
-              toast({
-                title: `${slot.label} resolution insufficient`,
-                description: `${megapixels.toFixed(1)}MP detected. Research protocol requires >20MP for accurate CAD detection.`,
-                variant: "destructive",
-              });
-              return;
-            }
-            resolve(true);
-          };
-        });
-      }
-    }
-
     setIsAnalyzing(true);
     setAnalysisProgress(0);
     onAnalysisStart?.();
