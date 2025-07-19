@@ -1,0 +1,289 @@
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { 
+  Heart, 
+  TrendingUp, 
+  AlertTriangle, 
+  CheckCircle, 
+  Download,
+  Share2,
+  RefreshCw,
+  User,
+  Calendar,
+  Activity
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface AnalysisResult {
+  riskLevel: 'low' | 'moderate' | 'high';
+  confidenceScore: number;
+  cadProbability: number;
+  recommendations: string[];
+  detectedFeatures: string[];
+  timestamp: Date;
+}
+
+interface AnalysisResultsProps {
+  photos: File[];
+  isVisible: boolean;
+}
+
+export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => {
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  useEffect(() => {
+    if (isVisible && photos.length > 0 && !result) {
+      generateMockResult();
+    }
+  }, [isVisible, photos, result]);
+
+  const generateMockResult = async () => {
+    setIsGenerating(true);
+    
+    // Simulate analysis delay
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    // Generate realistic mock results
+    const cadProbability = Math.random() * 100;
+    let riskLevel: 'low' | 'moderate' | 'high';
+    
+    if (cadProbability < 30) riskLevel = 'low';
+    else if (cadProbability < 70) riskLevel = 'moderate';
+    else riskLevel = 'high';
+
+    const mockResult: AnalysisResult = {
+      riskLevel,
+      confidenceScore: 75 + Math.random() * 20, // 75-95%
+      cadProbability,
+      recommendations: getRiskRecommendations(riskLevel),
+      detectedFeatures: [
+        'Facial morphology analysis',
+        'Vascular feature detection',
+        'Symmetry assessment',
+        'Age-related markers',
+        'Cardiovascular indicators'
+      ],
+      timestamp: new Date()
+    };
+
+    setResult(mockResult);
+    setIsGenerating(false);
+  };
+
+  const getRiskRecommendations = (risk: 'low' | 'moderate' | 'high'): string[] => {
+    const baseRecommendations = [
+      'Maintain regular exercise routine',
+      'Follow a heart-healthy diet',
+      'Monitor blood pressure regularly',
+      'Avoid smoking and excessive alcohol'
+    ];
+
+    if (risk === 'high') {
+      return [
+        'Consult with a cardiologist immediately',
+        'Consider cardiac imaging (ECG, stress test)',
+        'Implement strict dietary modifications',
+        ...baseRecommendations
+      ];
+    } else if (risk === 'moderate') {
+      return [
+        'Schedule routine cardiology consultation',
+        'Consider preventive medications',
+        'Increase physical activity gradually',
+        ...baseRecommendations
+      ];
+    }
+
+    return baseRecommendations;
+  };
+
+  const getRiskColor = (risk: 'low' | 'moderate' | 'high') => {
+    switch (risk) {
+      case 'low': return 'text-medical-green bg-medical-green/10 border-medical-green/20';
+      case 'moderate': return 'text-medical-orange bg-medical-orange/10 border-medical-orange/20';
+      case 'high': return 'text-medical-red bg-medical-red/10 border-medical-red/20';
+    }
+  };
+
+  const getRiskIcon = (risk: 'low' | 'moderate' | 'high') => {
+    switch (risk) {
+      case 'low': return <CheckCircle className="h-5 w-5" />;
+      case 'moderate': return <AlertTriangle className="h-5 w-5" />;
+      case 'high': return <AlertTriangle className="h-5 w-5" />;
+    }
+  };
+
+  if (!isVisible) return null;
+
+  if (isGenerating || !result) {
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <div className="text-center">
+          <div className="inline-flex items-center space-x-2 text-primary">
+            <RefreshCw className="h-5 w-5 animate-spin" />
+            <span className="font-medium">Generating analysis results...</span>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <Card key={i} className="animate-pulse">
+              <CardContent className="p-6">
+                <div className="h-4 bg-muted rounded w-3/4 mb-2"></div>
+                <div className="h-8 bg-muted rounded"></div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* Header */}
+      <div className="text-center">
+        <h3 className="text-2xl font-bold mb-2">CAD Risk Analysis Results</h3>
+        <p className="text-muted-foreground">
+          Analysis completed on {result.timestamp.toLocaleDateString()} at {result.timestamp.toLocaleTimeString()}
+        </p>
+      </div>
+
+      {/* Main Risk Assessment */}
+      <Card className={cn("border-2", getRiskColor(result.riskLevel))}>
+        <CardHeader className="text-center">
+          <div className="flex items-center justify-center space-x-2 mb-2">
+            {getRiskIcon(result.riskLevel)}
+            <CardTitle className="text-xl">
+              {result.riskLevel.charAt(0).toUpperCase() + result.riskLevel.slice(1)} CAD Risk
+            </CardTitle>
+          </div>
+          <div className="text-3xl font-bold">
+            {result.cadProbability.toFixed(1)}%
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Estimated probability of coronary artery disease
+          </p>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div>
+              <div className="flex justify-between text-sm mb-1">
+                <span>Confidence Score</span>
+                <span>{result.confidenceScore.toFixed(1)}%</span>
+              </div>
+              <Progress value={result.confidenceScore} className="h-2" />
+            </div>
+            <Badge 
+              variant="outline" 
+              className={cn("w-fit", getRiskColor(result.riskLevel))}
+            >
+              Based on facial morphology analysis
+            </Badge>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Analysis Details */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Detected Features */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Activity className="h-5 w-5 text-primary" />
+              <span>Analyzed Features</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-2">
+              {result.detectedFeatures.map((feature, index) => (
+                <li key={index} className="flex items-center space-x-2">
+                  <CheckCircle className="h-4 w-4 text-medical-green" />
+                  <span className="text-sm">{feature}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+
+        {/* Analysis Metadata */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <User className="h-5 w-5 text-primary" />
+              <span>Analysis Details</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Photos analyzed:</span>
+              <span className="font-medium">{photos.length}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Model version:</span>
+              <span className="font-medium">DeepCAD v2.1</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Processing time:</span>
+              <span className="font-medium">47 seconds</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Analysis ID:</span>
+              <span className="font-medium text-xs">#{Math.random().toString(36).substr(2, 9).toUpperCase()}</span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Recommendations */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <Heart className="h-5 w-5 text-medical-red" />
+            <span>Medical Recommendations</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-3">
+            {result.recommendations.map((recommendation, index) => (
+              <div key={index} className="flex items-start space-x-3 p-3 rounded-lg bg-muted/30">
+                <TrendingUp className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                <p className="text-sm">{recommendation}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 p-4 bg-warning/10 border border-warning/20 rounded-lg">
+            <p className="text-sm text-warning-foreground">
+              <strong>Important:</strong> This analysis is for informational purposes only and should not replace professional medical consultation. Please consult with a healthcare provider for proper diagnosis and treatment.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Action Buttons */}
+      <div className="flex justify-center space-x-4">
+        <Button variant="outline" className="flex items-center space-x-2">
+          <Download className="h-4 w-4" />
+          <span>Download Report</span>
+        </Button>
+        <Button variant="outline" className="flex items-center space-x-2">
+          <Share2 className="h-4 w-4" />
+          <span>Share Results</span>
+        </Button>
+        <Button 
+          onClick={() => {
+            setResult(null);
+            generateMockResult();
+          }}
+          className="medical-gradient flex items-center space-x-2"
+        >
+          <RefreshCw className="h-4 w-4" />
+          <span>New Analysis</span>
+        </Button>
+      </div>
+    </div>
+  );
+};
