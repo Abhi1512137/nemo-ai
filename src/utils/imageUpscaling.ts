@@ -115,26 +115,31 @@ export class ImageUpscaler {
       await this.initializeUpscaler();
       onProgress?.(60);
       
-      // Convert to canvas for processing
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d')!;
-      
-      // Resize canvas to target size
-      canvas.width = Math.round(imageElement.width * ratio);
-      canvas.height = Math.round(imageElement.height * ratio);
+      // Convert image element to canvas first
+      const inputCanvas = document.createElement('canvas');
+      const inputCtx = inputCanvas.getContext('2d')!;
+      inputCanvas.width = imageElement.naturalWidth;
+      inputCanvas.height = imageElement.naturalHeight;
+      inputCtx.drawImage(imageElement, 0, 0);
       
       onProgress?.(70);
       
-      // AI super-resolution
-      const result = await this.upscaler(imageElement);
+      // AI super-resolution using canvas
+      const result = await this.upscaler(inputCanvas);
       
       onProgress?.(85);
       
-      // Draw AI-upscaled result
-      ctx.drawImage(result, 0, 0, canvas.width, canvas.height);
+      // Create output canvas with target size
+      const outputCanvas = document.createElement('canvas');
+      const outputCtx = outputCanvas.getContext('2d')!;
+      outputCanvas.width = Math.round(imageElement.naturalWidth * ratio);
+      outputCanvas.height = Math.round(imageElement.naturalHeight * ratio);
+      
+      // Draw AI-upscaled result to target size
+      outputCtx.drawImage(result, 0, 0, outputCanvas.width, outputCanvas.height);
       
       return new Promise((resolve) => {
-        canvas.toBlob((blob) => {
+        outputCanvas.toBlob((blob) => {
           resolve(blob!);
         }, 'image/jpeg', 0.95);
       });
