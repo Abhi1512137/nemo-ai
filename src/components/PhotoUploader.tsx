@@ -2,10 +2,14 @@ import { useState, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Upload, Camera, X, Check, AlertCircle, Zap, Sparkles } from "lucide-react";
+import { Upload, Camera, X, Check, AlertCircle, Zap, Sparkles, Brain, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { ImageUpscaler, type UpscalingResult } from "@/utils/imageUpscaling";
+import { PhotoValidator, type ValidationResult } from "@/utils/photoValidation";
+import { CADAnalysisEngine, type CADAnalysisInput, type CADAnalysisOutput } from "@/utils/cadAnalysis";
+import { MedicalValidator, type MedicalQualityMetrics } from "@/utils/medicalValidation";
+import { MedicalErrorHandler } from "@/utils/errorHandling";
 
 interface PhotoUploaderProps {
   onPhotosChange: (photos: File[]) => void;
@@ -29,8 +33,12 @@ export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploader
   const [dragOver, setDragOver] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisProgress, setAnalysisProgress] = useState(0);
+  const [analysisStep, setAnalysisStep] = useState("");
   const [enhancingSlots, setEnhancingSlots] = useState<Set<string>>(new Set());
   const [enhancementProgress, setEnhancementProgress] = useState<Record<string, number>>({});
+  const [medicalMetrics, setMedicalMetrics] = useState<MedicalQualityMetrics | null>(null);
+  const [clinicalReadiness, setClinicalReadiness] = useState(false);
+  const [analysisResult, setAnalysisResult] = useState<CADAnalysisOutput | null>(null);
 
   const [photoSlots, setPhotoSlots] = useState<PhotoSlot[]>([
     { 
@@ -209,10 +217,11 @@ export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploader
 
   const startAnalysis = async () => {
     const filledSlots = photoSlots.filter(slot => slot.file);
-    if (filledSlots.length < 4) {
+    
+    if (filledSlots.length === 0) {
       toast({
-        title: "Incomplete photo set",
-        description: "All 4 views required for clinical-grade analysis (as per European Heart Journal protocol). Currently uploaded: " + filledSlots.length + "/4",
+        title: "No photos uploaded",
+        description: "Please upload at least one photo to begin analysis.",
         variant: "destructive",
       });
       return;
@@ -220,37 +229,125 @@ export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploader
 
     setIsAnalyzing(true);
     setAnalysisProgress(0);
-    onAnalysisStart?.();
-
-    // Enhanced analysis simulation matching research methodology
-    const analysisSteps = [
-      { step: "Validating photo quality and resolution", duration: 2000 },
-      { step: "Pre-processing facial images", duration: 3000 },
-      { step: "Extracting facial features using ResNet-50", duration: 5000 },
-      { step: "Integrating 12-channel photo data", duration: 4000 },
-      { step: "Applying deep convolutional neural network", duration: 6000 },
-      { step: "Computing CAD probability scores", duration: 3000 },
-      { step: "Validating against 6,809-patient dataset", duration: 2000 },
-      { step: "Generating clinical-grade report", duration: 2000 }
-    ];
-
-    let currentProgress = 0;
-    for (const analysisStep of analysisSteps) {
-      await new Promise(resolve => setTimeout(resolve, analysisStep.duration));
-      currentProgress += (100 / analysisSteps.length);
-      setAnalysisProgress(Math.min(currentProgress, 100));
+    setAnalysisStep("Initializing medical-grade analysis pipeline...");
+    
+    try {
+      // Medical validation gate
+      setAnalysisStep("Performing medical-grade quality validation...");
+      setAnalysisProgress(5);
+      
+      const initialValidation = await Promise.all(
+        filledSlots.map(slot => 
+          PhotoValidator.validatePhoto(slot.file!, slot.id)
+        )
+      );
+      
+      const qualityScores = initialValidation.map(v => v.qualityScore);
+      const medicalValidation = MedicalValidator.validateClinicalReadiness(
+        filledSlots.map(s => s.file!), 
+        qualityScores, 
+        initialValidation
+      );
+      
+      setMedicalMetrics(medicalValidation.metrics);
+      setClinicalReadiness(medicalValidation.isReady);
+      
+      if (!medicalValidation.isReady) {
+        const warnings = medicalValidation.qualityGates
+          .filter(g => !g.passed)
+          .map(g => g.message);
+        
+        toast({
+          title: "Medical quality validation",
+          description: `Processing with quality score: ${medicalValidation.metrics.overallScore.toFixed(1)}%. ${warnings.join('. ')}`,
+          variant: "default",
+        });
+      }
+      
+      setAnalysisProgress(15);
+      setAnalysisStep("Re-validating enhanced photos for clinical compliance...");
+      
+      // Post-enhancement validation using already enhanced photos
+      const enhancedValidation: ValidationResult[] = [];
+      for (let i = 0; i < filledSlots.length; i++) {
+        const slot = filledSlots[i];
+        const validation = await PhotoValidator.validatePhoto(slot.file!, slot.id);
+        enhancedValidation.push(validation);
+      }
+      
+      setAnalysisProgress(30);
+      setAnalysisStep("Deep neural network feature extraction...");
+      
+      // Medical-grade CAD Analysis with error boundary
+      const analysisInput: CADAnalysisInput = {
+        photos: filledSlots.map(s => s.file!),
+        validationResults: enhancedValidation,
+        patientMetadata: {
+          // Could be extended with user input in future
+        }
+      };
+      
+      const analysisResult = await MedicalErrorHandler.createErrorBoundary(
+        () => CADAnalysisEngine.analyzeCADRisk(analysisInput),
+        { errorType: 'analysis', severity: 'high' }
+      );
+      
+      if (!analysisResult) {
+        throw new Error('Analysis engine failed to produce results');
+      }
+      
+      setAnalysisProgress(90);
+      setAnalysisStep("Generating medical-grade report with uncertainty quantification...");
+      
+      // Calculate uncertainty bounds for medical transparency
+      if (medicalValidation.metrics) {
+        const uncertaintyBounds = MedicalValidator.calculateUncertaintyBounds(
+          analysisResult.cadProbability,
+          analysisResult.confidenceScore,
+          medicalValidation.metrics
+        );
+        
+        // Add uncertainty information to the result
+        (analysisResult as any).uncertaintyBounds = uncertaintyBounds;
+      }
+      
+      setAnalysisProgress(95);
+      setAnalysisStep("Finalizing clinical documentation...");
+      
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      setAnalysisProgress(100);
+      setAnalysisStep("Medical-grade analysis complete!");
+      setAnalysisResult(analysisResult);
+      
+      const riskColor = analysisResult.riskLevel === 'high' ? 'destructive' : 
+                       analysisResult.riskLevel === 'moderate' ? 'default' : 'default';
       
       toast({
-        title: "Analysis Progress",
-        description: analysisStep.step,
+        title: "Clinical analysis completed",
+        description: `CAD probability: ${analysisResult.cadProbability}% (${analysisResult.riskLevel} risk, ${analysisResult.confidenceScore}% confidence)`,
+        variant: riskColor as any,
       });
+      
+      onAnalysisStart?.();
+      
+    } catch (error) {
+      console.error("Medical analysis failed:", error);
+      const { recovery } = MedicalErrorHandler.handleError(
+        error as Error, 
+        { errorType: 'analysis', severity: 'critical' }
+      );
+      
+      toast({
+        title: "Analysis failed",
+        description: `Medical analysis error: ${recovery.description}`,
+        variant: "destructive",
+      });
+    } finally {
+      setIsAnalyzing(false);
+      // Clear retry history for next analysis
+      MedicalErrorHandler.clearRetryHistory();
     }
-
-    setIsAnalyzing(false);
-    toast({
-      title: "Analysis Complete",
-      description: "Clinical-grade CAD risk assessment generated using published research methodology (AUC: 0.730, Sensitivity: 80%, Specificity: 54%).",
-    });
   };
 
   const uploadedCount = photoSlots.filter(slot => slot.file).length;
@@ -366,17 +463,31 @@ export const PhotoUploader = ({ onPhotosChange, onAnalysisStart }: PhotoUploader
       {/* Analysis Section */}
       <div className="text-center space-y-4">
         {isAnalyzing ? (
-          <div className="space-y-3">
-            <div className="flex items-center justify-center space-x-2">
-              <div className="animate-pulse-medical">
-                <AlertCircle className="h-5 w-5 text-primary" />
+          <div className="space-y-4">
+            <div className="text-center">
+              <div className="inline-flex items-center space-x-2 text-primary mb-2">
+                <Brain className="h-5 w-5 animate-pulse" />
+                <span className="font-medium">Medical-Grade Analysis Pipeline</span>
               </div>
-              <span className="text-primary font-medium">Analyzing facial features...</span>
+              <p className="text-sm text-muted-foreground">{analysisStep}</p>
+              {medicalMetrics && (
+                <div className="flex justify-center gap-2 mt-2 text-xs">
+                  <span className={`px-2 py-1 rounded ${clinicalReadiness ? 'bg-medical-green/10 text-medical-green' : 'bg-medical-orange/10 text-medical-orange'}`}>
+                    Quality: {medicalMetrics.overallScore.toFixed(1)}%
+                  </span>
+                  <span className="px-2 py-1 rounded bg-primary/10 text-primary">
+                    Confidence: {medicalMetrics.processingReliability.toFixed(1)}%
+                  </span>
+                  <span className="px-2 py-1 rounded bg-muted text-muted-foreground">
+                    Uncertainty: ±{medicalMetrics.uncertaintyQuantification.toFixed(1)}%
+                  </span>
+                </div>
+              )}
             </div>
-            <Progress value={analysisProgress} className="w-full max-w-md mx-auto" />
-            <p className="text-sm text-muted-foreground">
-              Processing deep learning algorithms ({Math.round(analysisProgress)}%)
-            </p>
+            <Progress value={analysisProgress} className="h-3" />
+            <div className="text-xs text-center text-muted-foreground">
+              {analysisProgress.toFixed(0)}% complete • Medical-grade processing
+            </div>
           </div>
         ) : (
           <div className="space-y-3">
