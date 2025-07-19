@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { PhotoUploader } from "@/components/PhotoUploader";
 import { AnalysisResults } from "@/components/AnalysisResults";
+import { PhotoGuidelines } from "@/components/PhotoGuidelines";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Brain, Shield, Zap } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Brain, Shield, Zap, FileText } from "lucide-react";
 
 export const Analysis = () => {
   const [uploadedPhotos, setUploadedPhotos] = useState<File[]>([]);
@@ -41,67 +44,136 @@ export const Analysis = () => {
         </div>
 
         {/* Analysis Flow */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-          {/* Photo Upload Section */}
-          <Card className="card-shadow">
-            <CardContent className="p-8">
-              <div className="flex items-center space-x-3 mb-6">
-                <div className="bg-primary/10 p-2 rounded-lg">
-                  <Zap className="h-6 w-6 text-primary" />
-                </div>
-                <h2 className="text-2xl font-semibold">Photo Upload & Analysis</h2>
-              </div>
-              <PhotoUploader 
-                onPhotosChange={handlePhotosChange}
-                onAnalysisStart={handleAnalysisStart}
-              />
-            </CardContent>
-          </Card>
+        <Tabs defaultValue="upload" className="space-y-8">
+          <TabsList className="grid w-full grid-cols-3 max-w-md mx-auto">
+            <TabsTrigger value="guidelines">Guidelines</TabsTrigger>
+            <TabsTrigger value="upload">Upload & Analyze</TabsTrigger>
+            <TabsTrigger value="results">Results</TabsTrigger>
+          </TabsList>
 
-          {/* Results Section */}
-          <Card className="card-shadow">
-            <CardContent className="p-8">
-              <div className="flex items-center space-x-3 mb-6">
-                <div className="bg-medical-green/10 p-2 rounded-lg">
-                  <Shield className="h-6 w-6 text-medical-green" />
-                </div>
-                <h2 className="text-2xl font-semibold">Analysis Results</h2>
-              </div>
-              
-              {!showResults ? (
-                <div className="text-center py-12 space-y-4">
-                  <div className="w-16 h-16 mx-auto bg-muted rounded-full flex items-center justify-center">
-                    <Brain className="h-8 w-8 text-muted-foreground" />
+          {/* Photography Guidelines Tab */}
+          <TabsContent value="guidelines">
+            <Card className="card-shadow">
+              <CardContent className="p-8">
+                <PhotoGuidelines />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Upload and Analysis Tab */}
+          <TabsContent value="upload">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Photo Upload Section */}
+              <Card className="card-shadow">
+                <CardContent className="p-8">
+                  <div className="flex items-center space-x-3 mb-6">
+                    <div className="bg-primary/10 p-2 rounded-lg">
+                      <Zap className="h-6 w-6 text-primary" />
+                    </div>
+                    <h2 className="text-2xl font-semibold">Clinical Photo Upload</h2>
                   </div>
-                  <h3 className="text-lg font-medium text-muted-foreground">
-                    Results will appear here after analysis
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Upload your facial photos and start the analysis to see detailed CAD risk assessment
-                  </p>
-                </div>
-              ) : (
-                <div className="text-center py-4">
-                  <p className="text-muted-foreground">
-                    Analysis results will be displayed below after processing completes.
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+                  <PhotoUploader 
+                    onPhotosChange={handlePhotosChange}
+                    onAnalysisStart={handleAnalysisStart}
+                  />
+                </CardContent>
+              </Card>
 
-        {/* Analysis Results (Full Width) */}
-        {showResults && (
-          <Card className="card-shadow">
-            <CardContent className="p-8">
-              <AnalysisResults 
-                photos={uploadedPhotos}
-                isVisible={showResults}
-              />
-            </CardContent>
-          </Card>
-        )}
+              {/* Real-time Analysis Info */}
+              <Card className="card-shadow">
+                <CardContent className="p-8">
+                  <div className="flex items-center space-x-3 mb-6">
+                    <div className="bg-medical-green/10 p-2 rounded-lg">
+                      <Shield className="h-6 w-6 text-medical-green" />
+                    </div>
+                    <h2 className="text-2xl font-semibold">Analysis Pipeline</h2>
+                  </div>
+                  
+                  {!showResults ? (
+                    <div className="space-y-6">
+                      <div className="text-center py-8">
+                        <div className="w-16 h-16 mx-auto bg-muted rounded-full flex items-center justify-center mb-4">
+                          <Brain className="h-8 w-8 text-muted-foreground" />
+                        </div>
+                        <h3 className="text-lg font-medium text-muted-foreground mb-2">
+                          Ready for Clinical Analysis
+                        </h3>
+                        <p className="text-sm text-muted-foreground mb-4">
+                          Upload all 4 required photo views to begin deep learning analysis
+                        </p>
+                        <Badge variant="outline" className="text-xs">
+                          ResNet-50 + 12-Channel Processing
+                        </Badge>
+                      </div>
+                      
+                      {/* Analysis Steps Preview */}
+                      <div className="space-y-3">
+                        <h4 className="font-semibold text-sm">Analysis Pipeline:</h4>
+                        <div className="space-y-2 text-sm text-muted-foreground">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-2 h-2 bg-primary rounded-full"></div>
+                            <span>Photo quality validation (20MP+ requirement)</span>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <div className="w-2 h-2 bg-primary rounded-full"></div>
+                            <span>ResNet-50 feature extraction</span>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <div className="w-2 h-2 bg-primary rounded-full"></div>
+                            <span>12-channel photo integration</span>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <div className="w-2 h-2 bg-primary rounded-full"></div>
+                            <span>Deep CNN classification</span>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <div className="w-2 h-2 bg-primary rounded-full"></div>
+                            <span>Clinical-grade report generation</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center py-4 space-y-4">
+                      <div className="w-16 h-16 mx-auto bg-success/10 rounded-full flex items-center justify-center">
+                        <Shield className="h-8 w-8 text-success" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-medium text-success">Analysis Complete</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Clinical-grade CAD risk assessment generated
+                        </p>
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => {
+                          const tabsList = document.querySelector('[value="results"]') as HTMLElement;
+                          tabsList?.click();
+                        }}
+                      >
+                        <FileText className="h-4 w-4 mr-2" />
+                        View Detailed Results
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Results Tab */}
+          <TabsContent value="results">
+            <Card className="card-shadow">
+              <CardContent className="p-8">
+                <AnalysisResults 
+                  photos={uploadedPhotos}
+                  isVisible={showResults}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
 
         {/* Information Section */}
         <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
