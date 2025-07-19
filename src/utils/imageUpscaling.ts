@@ -50,7 +50,7 @@ export class ImageUpscaler {
       
       // Check if upscaling is needed
       if (originalMegapixels >= TARGET_MEGAPIXELS) {
-        console.log('Image already meets quality requirements');
+        console.log(`Image already meets quality requirements: ${originalMegapixels.toFixed(1)}MP`);
         return {
           upscaledBlob: file,
           originalMegapixels,
@@ -62,11 +62,16 @@ export class ImageUpscaler {
 
       onProgress?.(30);
       
-      // Calculate required upscale ratio
-      const requiredRatio = Math.sqrt(TARGET_MEGAPIXELS / originalMegapixels);
-      const upscaleRatio = Math.min(requiredRatio, MAX_DIMENSION / Math.max(originalDimensions.width, originalDimensions.height));
+      // Calculate required upscale ratio to reach TARGET_MEGAPIXELS
+      const targetPixels = TARGET_MEGAPIXELS * 1000000;
+      const currentPixels = originalDimensions.width * originalDimensions.height;
+      const requiredRatio = Math.sqrt(targetPixels / currentPixels);
       
-      console.log(`Upscaling from ${originalMegapixels.toFixed(1)}MP by ${upscaleRatio.toFixed(2)}x`);
+      // Ensure we don't exceed maximum dimensions
+      const maxDimensionRatio = MAX_DIMENSION / Math.max(originalDimensions.width, originalDimensions.height);
+      const upscaleRatio = Math.min(requiredRatio, maxDimensionRatio);
+      
+      console.log(`Upscaling from ${originalMegapixels.toFixed(1)}MP by ${upscaleRatio.toFixed(2)}x to reach ${TARGET_MEGAPIXELS}MP target`);
       
       onProgress?.(40);
       
@@ -185,13 +190,15 @@ export class ImageUpscaler {
     onProgress?.(50);
     
     const imageElement = await this.fileToImage(file);
-    const originalDimensions = { width: imageElement.width, height: imageElement.height };
+    const originalDimensions = { width: imageElement.naturalWidth, height: imageElement.naturalHeight };
     const originalMegapixels = (originalDimensions.width * originalDimensions.height) / 1000000;
     
     onProgress?.(70);
     
-    // Calculate upscale ratio
-    const requiredRatio = Math.sqrt(TARGET_MEGAPIXELS / originalMegapixels);
+    // Calculate upscale ratio to reach TARGET_MEGAPIXELS
+    const targetPixels = TARGET_MEGAPIXELS * 1000000;
+    const currentPixels = originalDimensions.width * originalDimensions.height;
+    const requiredRatio = Math.sqrt(targetPixels / currentPixels);
     const upscaleRatio = Math.min(requiredRatio, MAX_DIMENSION / Math.max(originalDimensions.width, originalDimensions.height));
     
     const upscaledBlob = await this.canvasUpscale(imageElement, upscaleRatio);
@@ -216,8 +223,8 @@ export class ImageUpscaler {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d')!;
     
-    canvas.width = Math.round(imageElement.width * ratio);
-    canvas.height = Math.round(imageElement.height * ratio);
+    canvas.width = Math.round(imageElement.naturalWidth * ratio);
+    canvas.height = Math.round(imageElement.naturalHeight * ratio);
     
     // Use high-quality scaling
     ctx.imageSmoothingEnabled = true;
