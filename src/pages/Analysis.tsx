@@ -62,7 +62,7 @@ export const Analysis = () => {
 
           {/* Upload and Analysis Tab */}
           <TabsContent value="upload">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="space-y-8">
               {/* Photo Upload Section */}
               <Card className="card-shadow">
                 <CardContent className="p-8">
@@ -79,17 +79,35 @@ export const Analysis = () => {
                 </CardContent>
               </Card>
 
-              {/* Real-time Analysis Info */}
-              <Card className="card-shadow">
-                <CardContent className="p-8">
-                  <div className="flex items-center space-x-3 mb-6">
-                    <div className="bg-medical-green/10 p-2 rounded-lg">
-                      <Shield className="h-6 w-6 text-medical-green" />
+              {/* Real-time Results Display */}
+              {showResults && (
+                <Card className="card-shadow animate-fade-in">
+                  <CardContent className="p-8">
+                    <div className="flex items-center space-x-3 mb-6">
+                      <div className="bg-success/10 p-2 rounded-lg">
+                        <Shield className="h-6 w-6 text-success" />
+                      </div>
+                      <h2 className="text-2xl font-semibold">Analysis Results</h2>
                     </div>
-                    <h2 className="text-2xl font-semibold">Analysis Pipeline</h2>
-                  </div>
-                  
-                  {!showResults ? (
+                    <AnalysisResults 
+                      photos={uploadedPhotos}
+                      isVisible={showResults}
+                    />
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Analysis Pipeline Info (when no results) */}
+              {!showResults && (
+                <Card className="card-shadow">
+                  <CardContent className="p-8">
+                    <div className="flex items-center space-x-3 mb-6">
+                      <div className="bg-medical-green/10 p-2 rounded-lg">
+                        <Shield className="h-6 w-6 text-medical-green" />
+                      </div>
+                      <h2 className="text-2xl font-semibold">Analysis Pipeline</h2>
+                    </div>
+                    
                     <div className="space-y-6">
                       <div className="text-center py-8">
                         <div className="w-16 h-16 mx-auto bg-muted rounded-full flex items-center justify-center mb-4">
@@ -99,7 +117,7 @@ export const Analysis = () => {
                           Ready for Clinical Analysis
                         </h3>
                         <p className="text-sm text-muted-foreground mb-4">
-                          Upload all 4 required photo views to begin deep learning analysis
+                          Upload photos to begin deep learning analysis
                         </p>
                         <Badge variant="outline" className="text-xs">
                           ResNet-50 + 12-Channel Processing
@@ -112,7 +130,7 @@ export const Analysis = () => {
                         <div className="space-y-2 text-sm text-muted-foreground">
                           <div className="flex items-center space-x-2">
                             <div className="w-2 h-2 bg-primary rounded-full"></div>
-                            <span>Photo quality validation (20MP+ requirement)</span>
+                            <span>Photo quality validation & enhancement</span>
                           </div>
                           <div className="flex items-center space-x-2">
                             <div className="w-2 h-2 bg-primary rounded-full"></div>
@@ -133,32 +151,9 @@ export const Analysis = () => {
                         </div>
                       </div>
                     </div>
-                  ) : (
-                    <div className="text-center py-4 space-y-4">
-                      <div className="w-16 h-16 mx-auto bg-success/10 rounded-full flex items-center justify-center">
-                        <Shield className="h-8 w-8 text-success" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-medium text-success">Analysis Complete</h3>
-                        <p className="text-sm text-muted-foreground">
-                          Clinical-grade CAD risk assessment generated
-                        </p>
-                      </div>
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => {
-                          const tabsList = document.querySelector('[value="results"]') as HTMLElement;
-                          tabsList?.click();
-                        }}
-                      >
-                        <FileText className="h-4 w-4 mr-2" />
-                        View Detailed Results
-                      </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              )}
             </div>
           </TabsContent>
 
