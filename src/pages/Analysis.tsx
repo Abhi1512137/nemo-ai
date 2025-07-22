@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PhotoUploader } from "@/components/PhotoUploader";
-import { AnalysisResults } from "@/components/AnalysisResults";
+
 import { PhotoGuidelines } from "@/components/PhotoGuidelines";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -79,23 +79,6 @@ export const Analysis = () => {
                 </CardContent>
               </Card>
 
-              {/* Real-time Results Display */}
-              {showResults && (
-                <Card className="card-shadow animate-fade-in">
-                  <CardContent className="p-8">
-                    <div className="flex items-center space-x-3 mb-6">
-                      <div className="bg-success/10 p-2 rounded-lg">
-                        <Shield className="h-6 w-6 text-success" />
-                      </div>
-                      <h2 className="text-2xl font-semibold">Analysis Results</h2>
-                    </div>
-                    <AnalysisResults 
-                      photos={uploadedPhotos}
-                      isVisible={showResults}
-                    />
-                  </CardContent>
-                </Card>
-              )}
 
               {/* Analysis Pipeline Info (when no results) */}
               {!showResults && (
@@ -160,11 +143,13 @@ export const Analysis = () => {
           {/* Results Tab */}
           <TabsContent value="results">
             <Card className="card-shadow">
-              <CardContent className="p-8">
-                <AnalysisResults 
-                  photos={uploadedPhotos}
-                  isVisible={showResults}
-                />
+              <CardContent className="p-8 text-center">
+                <div className="py-12">
+                  <h3 className="text-2xl font-semibold mb-4">Analysis Complete</h3>
+                  <p className="text-muted-foreground">
+                    Your photos have been processed successfully.
+                  </p>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
