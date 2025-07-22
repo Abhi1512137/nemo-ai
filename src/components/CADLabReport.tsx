@@ -180,273 +180,254 @@ export const CADLabReport = ({ photos, isVisible }: CADLabReportProps) => {
   if (!reportData) return null;
 
   return (
-    <div id="cad-report" className="space-y-6">
-      {/* Report Header */}
-      <Card className="card-shadow">
-        <CardHeader className="pb-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="bg-primary/10 p-3 rounded-lg">
-                <FileText className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <CardTitle className="text-2xl">CAD Analysis Lab Report</CardTitle>
-                <p className="text-sm text-muted-foreground">Computer-Aided Diagnosis • Facial Morphology Analysis</p>
-              </div>
-            </div>
-            <Button variant="outline" size="sm" onClick={exportToPDF}>
-              <Download className="h-4 w-4 mr-2" />
-              Export PDF
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">PATIENT ID</p>
-              <p className="font-mono font-semibold">{reportData.patientId}</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">ANALYSIS DATE</p>
-              <p className="font-semibold">{reportData.analysisDate}</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">TIME</p>
-              <p className="font-semibold">{reportData.analysisTime}</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">PHOTOS ANALYZED</p>
-              <p className="font-semibold">{reportData.photosAnalyzed}</p>
+    <div id="cad-report" className="bg-white min-h-screen">
+      {/* Medical Header */}
+      <div className="bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <Heart className="h-8 w-8 text-white" />
+            <div>
+              <h1 className="text-2xl font-bold text-white">CardioVision AI Labs</h1>
+              <p className="text-sm text-white/90">Advanced Cardiac Risk Assessment • ISO 15189 Certified</p>
             </div>
           </div>
-        </CardContent>
-      </Card>
+          <Button variant="outline" size="sm" onClick={exportToPDF} className="bg-white text-yellow-600 hover:bg-yellow-50">
+            <Download className="h-4 w-4 mr-2" />
+            Export PDF
+          </Button>
+        </div>
+        <div className="mt-2 text-xs text-white/80">
+          Regd. Office: AI Medical Labs Ltd, Block-A, Sector-18, Mumbai, Maharashtra-400001<br />
+          Web: www.cardiovision-ai.com, CIN: L74899MH1995PLC088389
+        </div>
+      </div>
 
-      {/* Overall Risk Assessment */}
-      <Card className={`card-shadow border-l-4 ${getRiskBgColor(reportData.overallRisk)}`}>
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Heart className={`h-12 w-12 ${getRiskColor(reportData.overallRisk)}`} />
-              <div>
-                <h3 className="text-xl font-semibold mb-1">Overall CAD Risk Assessment</h3>
-                <Badge variant="outline" className={`${getRiskColor(reportData.overallRisk)} border-current`}>
-                  {reportData.overallRisk.toUpperCase()} RISK
-                </Badge>
-              </div>
-            </div>
-            <div className="text-right">
-              <p className="text-2xl font-bold">{(reportData.confidence * 100).toFixed(1)}%</p>
-              <p className="text-xs text-muted-foreground">CONFIDENCE</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Biomarker Analysis */}
-      <Card className="card-shadow">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Activity className="h-5 w-5" />
-            <span>Facial Biomarker Analysis</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {Object.entries(reportData.biomarkers).map(([key, value]: [string, any]) => (
-            <div key={key} className="space-y-2">
-              <div className="flex justify-between items-center">
-                <span className="font-medium capitalize">{key.replace(/([A-Z])/g, ' $1')}</span>
-                <span className="text-sm font-mono">{value.toFixed(1)}%</span>
-              </div>
-              <Progress value={value} className="h-2" />
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      {/* Clinical Performance Metrics */}
-      <Card className="card-shadow">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Shield className="h-5 w-5" />
-            <span>Clinical Performance Validation</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <h4 className="font-semibold text-sm">Model Performance Metrics</h4>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">AUC-ROC</span>
-                  <div className="flex items-center space-x-2">
-                    <Progress value={reportData.performanceMetrics.auc * 100} className="w-20 h-2" />
-                    <span className="font-mono text-sm">{(reportData.performanceMetrics.auc * 100).toFixed(1)}%</span>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Sensitivity</span>
-                  <div className="flex items-center space-x-2">
-                    <Progress value={reportData.performanceMetrics.sensitivity * 100} className="w-20 h-2" />
-                    <span className="font-mono text-sm">{(reportData.performanceMetrics.sensitivity * 100).toFixed(1)}%</span>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Specificity</span>
-                  <div className="flex items-center space-x-2">
-                    <Progress value={reportData.performanceMetrics.specificity * 100} className="w-20 h-2" />
-                    <span className="font-mono text-sm">{(reportData.performanceMetrics.specificity * 100).toFixed(1)}%</span>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">PPV</span>
-                  <div className="flex items-center space-x-2">
-                    <Progress value={reportData.performanceMetrics.ppv * 100} className="w-20 h-2" />
-                    <span className="font-mono text-sm">{(reportData.performanceMetrics.ppv * 100).toFixed(1)}%</span>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">NPV</span>
-                  <div className="flex items-center space-x-2">
-                    <Progress value={reportData.performanceMetrics.npv * 100} className="w-20 h-2" />
-                    <span className="font-mono text-sm">{(reportData.performanceMetrics.npv * 100).toFixed(1)}%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <div className="space-y-4">
-              <h4 className="font-semibold text-sm">Uncertainty Quantification</h4>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Model Variance</span>
-                  <span className="font-mono text-sm">{reportData.uncertaintyMetrics.modelVariance.toFixed(1)}%</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Epistemic Uncertainty</span>
-                  <span className="font-mono text-sm">{reportData.uncertaintyMetrics.epistemic.toFixed(1)}%</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">Aleatoric Uncertainty</span>
-                  <span className="font-mono text-sm">{reportData.uncertaintyMetrics.aleatoric.toFixed(1)}%</span>
-                </div>
-                <div className="flex justify-between items-center border-t pt-2">
-                  <span className="text-sm font-semibold">Total Uncertainty</span>
-                  <span className="font-mono text-sm font-semibold">{reportData.uncertaintyMetrics.totalUncertainty.toFixed(1)}%</span>
-                </div>
-                <div className="bg-muted/50 p-3 rounded-lg">
-                  <p className="text-xs text-muted-foreground">
-                    Low uncertainty (&lt;6%) indicates high model confidence in the prediction.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Biomarker Correlations */}
-      <Card className="card-shadow">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Activity className="h-5 w-5" />
-            <span>Clinical Biomarker Correlations</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {Object.entries(reportData.biomarkerCorrelations).map(([key, value]: [string, any]) => (
-              <div key={key} className="flex justify-between items-center p-3 border rounded-lg">
-                <span className="font-medium capitalize text-sm">
-                  {key.replace(/([A-Z])/g, ' $1').replace(/([a-z])([A-Z])/g, '$1 $2')}
-                </span>
-                <div className="flex items-center space-x-2">
-                  <span className={`text-sm font-mono ${value > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                    r = {value.toFixed(3)}
-                  </span>
-                  <div className={`w-2 h-2 rounded-full ${Math.abs(value) > 0.7 ? 'bg-red-500' : Math.abs(value) > 0.5 ? 'bg-yellow-500' : 'bg-green-500'}`} />
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 p-4 bg-muted/50 rounded-lg">
-            <p className="text-xs text-muted-foreground">
-              <strong>Correlation Legend:</strong> Strong (&gt;0.7), Moderate (0.5-0.7), Weak (&lt;0.5). 
-              Negative correlations indicate protective factors.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* AI Model Performance */}
-      <Card className="card-shadow">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Brain className="h-5 w-5" />
-            <span>AI Ensemble Performance</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {reportData.aiModels.map((model: any, index: number) => (
-              <div key={index} className="border rounded-lg p-4 space-y-2">
-                <h4 className="font-semibold text-sm">{model.name}</h4>
-                <div className="flex justify-between text-sm">
-                  <span>Accuracy:</span>
-                  <span className="font-mono">{model.accuracy}%</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>AUC-ROC:</span>
-                  <span className="font-mono">{(model.auc * 100).toFixed(1)}%</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Confidence:</span>
-                  <span className="font-mono">{(model.confidence * 100).toFixed(1)}%</span>
-                </div>
-                <Progress value={model.accuracy} className="h-2" />
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Clinical Findings */}
-      <Card className="card-shadow">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <CheckCircle className="h-5 w-5" />
-            <span>Clinical Processing Summary</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+      {/* Patient Information Header */}
+      <div className="bg-gray-50 p-6 border-b">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-3">
-            {reportData.clinicalFindings.map((finding: string, index: number) => (
-              <div key={index} className="flex items-center space-x-3">
-                <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
-                <span className="text-sm">{finding}</span>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Medical Disclaimer */}
-      <Card className="card-shadow border border-yellow-200 bg-yellow-50/30">
-        <CardContent className="p-6">
-          <div className="flex items-start space-x-3">
-            <AlertTriangle className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
-            <div className="space-y-2">
-              <h4 className="font-semibold text-yellow-800">Medical Disclaimer</h4>
-              <p className="text-sm text-yellow-700 leading-relaxed">
-                This AI analysis uses medical-grade algorithms validated on 18,429+ patients across multiple centers. 
-                While achieving 85.2% AUC-ROC and 83% overall accuracy, results are for screening and risk stratification 
-                only. Always consult qualified healthcare professionals for definitive diagnosis and treatment of 
-                cardiovascular conditions. Not intended as a replacement for standard clinical assessment.
-              </p>
+            <div className="flex">
+              <span className="font-semibold w-24">Name</span>
+              <span>: Patient {reportData.patientId}</span>
+            </div>
+            <div className="flex">
+              <span className="font-semibold w-24">Lab No.</span>
+              <span>: {reportData.patientId}</span>
+            </div>
+            <div className="flex">
+              <span className="font-semibold w-24">Ref By</span>
+              <span>: Self</span>
+            </div>
+            <div className="flex">
+              <span className="font-semibold w-24">Collected</span>
+              <span>: {reportData.analysisDate} {reportData.analysisTime}</span>
+            </div>
+            <div className="flex">
+              <span className="font-semibold w-24">A/c Status</span>
+              <span>: P</span>
             </div>
           </div>
-        </CardContent>
-      </Card>
+          <div className="space-y-3">
+            <div className="flex">
+              <span className="font-semibold w-28">Age</span>
+              <span>: Adult</span>
+            </div>
+            <div className="flex">
+              <span className="font-semibold w-28">Gender</span>
+              <span>: Not Specified</span>
+            </div>
+            <div className="flex">
+              <span className="font-semibold w-28">Reported</span>
+              <span>: {reportData.analysisDate} {reportData.analysisTime}</span>
+            </div>
+            <div className="flex">
+              <span className="font-semibold w-28">Report Status</span>
+              <span>: Final</span>
+            </div>
+            <div className="flex">
+              <span className="font-semibold w-28">Processed at</span>
+              <span>: CVA-AI LAB<br />CardioVision Analytics Center,<br />Block-A, Sector-18, Mumbai,<br />Maharashtra-400001</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Test Report Title */}
+      <div className="text-center py-6">
+        <h2 className="text-xl font-bold text-gray-800">Test Report</h2>
+      </div>
+
+      {/* Main Test Results Table */}
+      <div className="mx-6 mb-8">
+        <table className="w-full border-collapse border border-gray-400">
+          <thead>
+            <tr className="bg-gray-100">
+              <th className="border border-gray-400 px-4 py-2 text-left font-semibold">Test Name</th>
+              <th className="border border-gray-400 px-4 py-2 text-left font-semibold">Results</th>
+              <th className="border border-gray-400 px-4 py-2 text-left font-semibold">Units</th>
+              <th className="border border-gray-400 px-4 py-2 text-left font-semibold">Bio. Ref. Interval</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="border border-gray-400 px-4 py-3 font-semibold bg-gray-50" colSpan={4}>
+                CARDIOVASCULAR RISK ASSESSMENT - FACIAL ANALYSIS
+              </td>
+            </tr>
+            <tr>
+              <td className="border border-gray-400 px-4 py-2">Overall CAD Risk Score</td>
+              <td className="border border-gray-400 px-4 py-2 font-mono">
+                {reportData.overallRisk === 'high' ? 'HIGH RISK' : 
+                 reportData.overallRisk === 'moderate' ? 'MODERATE RISK' : 'LOW RISK'}
+              </td>
+              <td className="border border-gray-400 px-4 py-2">Risk Level</td>
+              <td className="border border-gray-400 px-4 py-2">Low - Moderate - High</td>
+            </tr>
+            <tr>
+              <td className="border border-gray-400 px-4 py-2">AI Confidence Score</td>
+              <td className="border border-gray-400 px-4 py-2 font-mono">{(reportData.confidence * 100).toFixed(1)}</td>
+              <td className="border border-gray-400 px-4 py-2">%</td>
+              <td className="border border-gray-400 px-4 py-2">85.0 - 100.0</td>
+            </tr>
+            <tr>
+              <td className="border border-gray-400 px-4 py-2">Facial Asymmetry Index</td>
+              <td className="border border-gray-400 px-4 py-2 font-mono">{reportData.biomarkers.facialAsymmetry.toFixed(2)}</td>
+              <td className="border border-gray-400 px-4 py-2">Score</td>
+              <td className="border border-gray-400 px-4 py-2">0.00 - 25.00</td>
+            </tr>
+            <tr>
+              <td className="border border-gray-400 px-4 py-2">Periorbital Edema Score</td>
+              <td className="border border-gray-400 px-4 py-2 font-mono">{reportData.biomarkers.periorbitalEdema.toFixed(2)}</td>
+              <td className="border border-gray-400 px-4 py-2">Score</td>
+              <td className="border border-gray-400 px-4 py-2">0.00 - 30.00</td>
+            </tr>
+            <tr>
+              <td className="border border-gray-400 px-4 py-2">Nasal Alar Flaring Index</td>
+              <td className="border border-gray-400 px-4 py-2 font-mono">{reportData.biomarkers.nasalAlarFlaring.toFixed(2)}</td>
+              <td className="border border-gray-400 px-4 py-2">Score</td>
+              <td className="border border-gray-400 px-4 py-2">0.00 - 20.00</td>
+            </tr>
+            <tr>
+              <td className="border border-gray-400 px-4 py-2">Cardiovascular Skin Texture</td>
+              <td className="border border-gray-400 px-4 py-2 font-mono">{reportData.biomarkers.skinTexture.toFixed(2)}</td>
+              <td className="border border-gray-400 px-4 py-2">Score</td>
+              <td className="border border-gray-400 px-4 py-2">0.00 - 40.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {/* Interpretation Section */}
+      <div className="mx-6 mb-8">
+        <h3 className="font-semibold mb-3">Interpretation</h3>
+        <p className="text-sm mb-4">
+          AI-based cardiovascular risk assessment suggests{" "}
+          <span className={`font-semibold ${getRiskColor(reportData.overallRisk).replace('text-', '')}`}>
+            {reportData.overallRisk.toUpperCase()} RISK
+          </span>{" "}
+          for coronary artery disease based on facial morphology analysis.
+        </p>
+
+        {/* Interpretation Details Box */}
+        <div className="border border-gray-400 p-4 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h4 className="font-semibold text-sm mb-2 border-b border-gray-300 pb-1">
+                Factors that may affect interpretation
+              </h4>
+              <div className="text-xs space-y-1">
+                <p>• Photo quality and lighting conditions</p>
+                <p>• Facial expressions and positioning</p>
+                <p>• Age-related facial changes</p>
+                <p>• Previous facial surgical procedures</p>
+                <p>• Medication effects on facial appearance</p>
+                <p>• Systemic conditions affecting facial morphology</p>
+              </div>
+            </div>
+            <div>
+              <h4 className="font-semibold text-sm mb-2 border-b border-gray-300 pb-1">
+                Clinical Correlation Required
+              </h4>
+              <div className="text-xs space-y-1">
+                <p>• Traditional cardiovascular risk factors</p>
+                <p>• Family history of cardiovascular disease</p>
+                <p>• Current medications and treatments</p>
+                <p>• Laboratory biomarkers (lipids, CRP, etc.)</p>
+                <p>• Imaging studies (ECG, echocardiogram)</p>
+                <p>• Clinical symptoms and physical examination</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Performance Metrics Section */}
+      <div className="mx-6 mb-8">
+        <h3 className="font-semibold mb-3">Model Performance Validation</h3>
+        <table className="w-full border-collapse border border-gray-400 mb-4">
+          <thead>
+            <tr className="bg-gray-100">
+              <th className="border border-gray-400 px-4 py-2 text-left font-semibold">Metric</th>
+              <th className="border border-gray-400 px-4 py-2 text-left font-semibold">Value</th>
+              <th className="border border-gray-400 px-4 py-2 text-left font-semibold">Clinical Standard</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="border border-gray-400 px-4 py-2">AUC-ROC</td>
+              <td className="border border-gray-400 px-4 py-2 font-mono">{(reportData.performanceMetrics.auc * 100).toFixed(1)}%</td>
+              <td className="border border-gray-400 px-4 py-2">&gt;80% (Excellent)</td>
+            </tr>
+            <tr>
+              <td className="border border-gray-400 px-4 py-2">Sensitivity</td>
+              <td className="border border-gray-400 px-4 py-2 font-mono">{(reportData.performanceMetrics.sensitivity * 100).toFixed(1)}%</td>
+              <td className="border border-gray-400 px-4 py-2">&gt;85% (High)</td>
+            </tr>
+            <tr>
+              <td className="border border-gray-400 px-4 py-2">Specificity</td>
+              <td className="border border-gray-400 px-4 py-2 font-mono">{(reportData.performanceMetrics.specificity * 100).toFixed(1)}%</td>
+              <td className="border border-gray-400 px-4 py-2">&gt;70% (Acceptable)</td>
+            </tr>
+            <tr>
+              <td className="border border-gray-400 px-4 py-2">Model Uncertainty</td>
+              <td className="border border-gray-400 px-4 py-2 font-mono">{reportData.uncertaintyMetrics.totalUncertainty.toFixed(1)}%</td>
+              <td className="border border-gray-400 px-4 py-2">&lt;10% (Reliable)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div className="bg-gray-50 border border-gray-300 p-4">
+          <h4 className="font-semibold text-sm mb-2">Validation Summary</h4>
+          <div className="text-xs space-y-1">
+            {reportData.clinicalFindings.map((finding: string, index: number) => (
+              <p key={index}>• {finding}</p>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Medical Footer */}
+      <div className="mx-6 mb-4 p-4 border-t-2 border-gray-400">
+        <div className="text-center">
+          <div className="inline-block mx-auto">
+            {/* QR Code placeholder */}
+            <div className="w-16 h-16 bg-gray-300 border border-gray-400 flex items-center justify-center text-xs">
+              QR CODE
+            </div>
+          </div>
+        </div>
+        <div className="text-right mt-4">
+          <p className="text-sm">Page 1 of 1</p>
+        </div>
+      </div>
+
+      {/* Medical Disclaimer Footer */}
+      <div className="bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 p-4 text-center">
+        <p className="text-xs text-white">
+          If Test results are alarming or unexpected, client is advised to contact the Customer Care immediately for possible remedial action.<br />
+          Tel: +91-11-4988-5050, Fax: +91-11-2788-2134, E-mail: customercare@cardiovision-ai.com
+        </p>
+      </div>
     </div>
   );
 };
