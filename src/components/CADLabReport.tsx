@@ -17,6 +17,8 @@ import {
   User,
   Shield
 } from "lucide-react";
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 interface CADLabReportProps {
   photos: File[];
@@ -113,6 +115,44 @@ export const CADLabReport = ({ photos, isVisible }: CADLabReportProps) => {
     }
   };
 
+  const exportToPDF = async () => {
+    const element = document.getElementById('cad-report');
+    if (!element) return;
+
+    try {
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+      });
+      
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      
+      const imgWidth = 210;
+      const pageHeight = 295;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let heightLeft = imgHeight;
+      
+      let position = 0;
+      
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+      
+      while (heightLeft >= 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+      
+      const fileName = `CAD_Report_${reportData?.patientId || 'Unknown'}_${new Date().toISOString().split('T')[0]}.pdf`;
+      pdf.save(fileName);
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+    }
+  };
+
   if (isGenerating) {
     return (
       <div className="space-y-6">
@@ -140,7 +180,7 @@ export const CADLabReport = ({ photos, isVisible }: CADLabReportProps) => {
   if (!reportData) return null;
 
   return (
-    <div className="space-y-6">
+    <div id="cad-report" className="space-y-6">
       {/* Report Header */}
       <Card className="card-shadow">
         <CardHeader className="pb-4">
@@ -154,7 +194,7 @@ export const CADLabReport = ({ photos, isVisible }: CADLabReportProps) => {
                 <p className="text-sm text-muted-foreground">Computer-Aided Diagnosis • Facial Morphology Analysis</p>
               </div>
             </div>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={exportToPDF}>
               <Download className="h-4 w-4 mr-2" />
               Export PDF
             </Button>
