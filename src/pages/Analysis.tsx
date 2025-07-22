@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PhotoUploader } from "@/components/PhotoUploader";
-
+import { CADLabReport } from "@/components/CADLabReport";
 import { PhotoGuidelines } from "@/components/PhotoGuidelines";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -79,6 +79,13 @@ export const Analysis = () => {
                 </CardContent>
               </Card>
 
+              {/* Lab Report Results */}
+              {showResults && (
+                <CADLabReport 
+                  photos={uploadedPhotos}
+                  isVisible={showResults}
+                />
+              )}
 
               {/* Analysis Pipeline Info (when no results) */}
               {!showResults && (
