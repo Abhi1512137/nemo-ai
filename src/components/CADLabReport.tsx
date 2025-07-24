@@ -128,19 +128,21 @@ export const CADLabReport = ({ photos, isVisible }: CADLabReportProps) => {
       const pageHeight = pdf.internal.pageSize.getHeight();
       let yPosition = 15;
 
-      // Professional medical header
-      pdf.setFillColor(41, 128, 185); // Medical blue
+      // Professional medical header with proper dimensions
+      pdf.setFillColor(41, 128, 185);
       pdf.rect(0, 0, pageWidth, 35, 'F');
       
       pdf.setTextColor(255, 255, 255);
-      pdf.setFontSize(18);
+      pdf.setFontSize(16);
       pdf.setFont("helvetica", "bold");
       pdf.text("CardioVision AI Labs", 15, 18);
       
-      pdf.setFontSize(9);
+      pdf.setFontSize(8);
       pdf.setFont("helvetica", "normal");
-      pdf.text("Advanced Cardiac Risk Assessment Laboratory • ISO 15189:2012 Certified", 15, 25);
-      pdf.text("Address: AI Medical Complex, Sector-18, Mumbai, MH-400001 | CIN: L74899MH1995PLC088389", 15, 30);
+      const headerText1 = pdf.splitTextToSize("Advanced Cardiac Risk Assessment Laboratory • ISO 15189:2012 Certified", pageWidth - 30);
+      pdf.text(headerText1, 15, 25);
+      const headerText2 = pdf.splitTextToSize("Address: AI Medical Complex, Sector-18, Mumbai, MH-400001 | CIN: L74899MH1995PLC088389", pageWidth - 30);
+      pdf.text(headerText2, 15, 30);
 
       yPosition = 50;
 
