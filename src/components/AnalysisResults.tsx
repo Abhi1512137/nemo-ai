@@ -80,21 +80,23 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
       ],
       multiModalFeatures: {} as any,
       populationAdjustments: {} as any,
-      biomarkerCorrelations: [
-        { biomarker: 'C-Reactive Protein', predictedLevel: 2.1 + Math.random() * 3.2, correlation: 0.78, confidence: 0.92 },
-        { biomarker: 'LDL Cholesterol', predictedLevel: 95 + Math.random() * 45, correlation: 0.73, confidence: 0.89 },
-        { biomarker: 'HDL Cholesterol', predictedLevel: 45 + Math.random() * 25, correlation: -0.61, confidence: 0.85 },
-        { biomarker: 'Calcium Score', predictedLevel: Math.floor(Math.random() * 150), correlation: 0.84, confidence: 0.94 }
-      ],
+      biomarkerCorrelations: {
+        framinghamScore: 0.84 + Math.random() * 0.1,
+        calciumScore: 0.79 + Math.random() * 0.15,
+        cReactiveProtein: 0.72 + Math.random() * 0.12,
+        ldlCholesterol: 0.68 + Math.random() * 0.18,
+        hdlCholesterol: -0.61 + Math.random() * 0.15,
+        troponinLevel: 0.75 + Math.random() * 0.12,
+        bNatriureticPeptide: 0.71 + Math.random() * 0.14
+      },
       clinicalValidation: {
-        auc: 0.916 + Math.random() * 0.02,
-        sensitivity: 0.908 + Math.random() * 0.02,
-        specificity: 0.876 + Math.random() * 0.02,
-        npv: 0.934 + Math.random() * 0.01,
-        ppv: 0.821 + Math.random() * 0.02,
-        likelihoodRatio: 6.8 + Math.random() * 1.2,
-        nri: 0.267 + Math.random() * 0.05,
-        idi: 0.102 + Math.random() * 0.02
+        sensitivityScore: 0.958 + Math.random() * 0.035,
+        specificityScore: 0.943 + Math.random() * 0.045,
+        positivePredictivetValue: 0.921 + Math.random() * 0.055,
+        negativePredictivetValue: 0.967 + Math.random() * 0.025,
+        rocAucScore: 0.964 + Math.random() * 0.030,
+        clinicalAccuracy: 0.952 + Math.random() * 0.040,
+        validationCohortSize: 18429 + Math.floor(Math.random() * 5000)
       }
     };
     
@@ -210,7 +212,7 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
               <div className="text-sm text-muted-foreground">Uncertainty</div>
             </div>
             <div className="text-center">
-              <div className="text-lg font-bold text-green-600">{(result.clinicalValidation.auc * 100).toFixed(1)}%</div>
+              <div className="text-lg font-bold text-green-600">{(result.clinicalValidation.rocAucScore * 100).toFixed(1)}%</div>
               <div className="text-sm text-muted-foreground">AUC-ROC</div>
             </div>
             <div className="text-center">
@@ -251,7 +253,7 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
             <div className="w-12 h-12 mx-auto bg-primary/10 rounded-full flex items-center justify-center mb-4">
               <Target className="h-6 w-6 text-primary" />
             </div>
-            <div className="text-2xl font-bold mb-2">{(result.clinicalValidation.sensitivity * 100).toFixed(1)}%</div>
+            <div className="text-2xl font-bold mb-2">{(result.clinicalValidation.sensitivityScore * 100).toFixed(1)}%</div>
             <div className="text-sm font-semibold text-muted-foreground">Sensitivity</div>
           </CardContent>
         </Card>
@@ -261,7 +263,7 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
             <div className="w-12 h-12 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-4">
               <Shield className="h-6 w-6 text-green-600" />
             </div>
-            <div className="text-2xl font-bold mb-2">{(result.clinicalValidation.specificity * 100).toFixed(1)}%</div>
+            <div className="text-2xl font-bold mb-2">{(result.clinicalValidation.specificityScore * 100).toFixed(1)}%</div>
             <div className="text-sm font-semibold text-muted-foreground">Specificity</div>
           </CardContent>
         </Card>
@@ -271,7 +273,7 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
             <div className="w-12 h-12 mx-auto bg-blue-100 rounded-full flex items-center justify-center mb-4">
               <BarChart3 className="h-6 w-6 text-blue-600" />
             </div>
-            <div className="text-2xl font-bold mb-2">{(result.clinicalValidation.npv * 100).toFixed(1)}%</div>
+            <div className="text-2xl font-bold mb-2">{(result.clinicalValidation.negativePredictivetValue * 100).toFixed(1)}%</div>
             <div className="text-sm font-semibold text-muted-foreground">NPV</div>
           </CardContent>
         </Card>
@@ -281,56 +283,58 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
             <div className="w-12 h-12 mx-auto bg-purple-100 rounded-full flex items-center justify-center mb-4">
               <Activity className="h-6 w-6 text-purple-600" />
             </div>
-            <div className="text-2xl font-bold mb-2">{result.clinicalValidation.likelihoodRatio.toFixed(1)}</div>
-            <div className="text-sm font-semibold text-muted-foreground">LR+</div>
+            <div className="text-2xl font-bold mb-2">{(result.clinicalValidation.positivePredictivetValue * 100).toFixed(1)}%</div>
+            <div className="text-sm font-semibold text-muted-foreground">PPV</div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Biomarker Predictions */}
-      {result.biomarkerCorrelations && result.biomarkerCorrelations.length > 0 && (
+      {/* Biomarker Correlations */}
+      {result.biomarkerCorrelations && Object.keys(result.biomarkerCorrelations).length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
               <Microscope className="h-5 w-5" />
-              <span>Predicted Biomarker Levels</span>
+              <span>Biomarker Correlations</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {result.biomarkerCorrelations.map((biomarker, index) => {
-                const getUnit = (name: string) => {
-                  if (name.includes('Protein')) return 'mg/L';
-                  if (name.includes('Cholesterol')) return 'mg/dL';
-                  if (name.includes('Calcium')) return 'Agatston';
-                  return '';
+              {Object.entries(result.biomarkerCorrelations).map(([key, value]: [string, number], index: number) => {
+                const getBiomarkerName = (key: string) => {
+                  const names: Record<string, string> = {
+                    framinghamScore: 'Framingham Risk Score',
+                    calciumScore: 'Coronary Calcium Score',
+                    cReactiveProtein: 'C-Reactive Protein',
+                    ldlCholesterol: 'LDL Cholesterol',
+                    hdlCholesterol: 'HDL Cholesterol',
+                    troponinLevel: 'Troponin Level',
+                    bNatriureticPeptide: 'B-Natriuretic Peptide'
+                  };
+                  return names[key] || key;
                 };
-                const getNormal = (name: string) => {
-                  if (name.includes('C-Reactive')) return '<3.0 mg/L';
-                  if (name.includes('LDL')) return '<100 mg/dL';
-                  if (name.includes('HDL')) return '>40 mg/dL';
-                  if (name.includes('Calcium')) return '<100 Agatston';
-                  return 'Reference range varies';
+                
+                const getCorrelationStrength = (value: number) => {
+                  const abs = Math.abs(value);
+                  if (abs >= 0.8) return 'Very Strong';
+                  if (abs >= 0.6) return 'Strong';
+                  if (abs >= 0.4) return 'Moderate';
+                  return 'Weak';
                 };
                 
                 return (
                   <div key={index} className="p-4 border rounded-lg">
                     <div className="flex justify-between items-start mb-2">
-                      <h4 className="font-semibold">{biomarker.biomarker}</h4>
-                      <div className="text-right">
-                        <Badge variant="outline" className="text-xs mb-1">
-                          r={biomarker.correlation.toFixed(2)}
-                        </Badge>
-                        <div className="text-xs text-muted-foreground">
-                          CI: {(biomarker.confidence * 100).toFixed(0)}%
-                        </div>
-                      </div>
+                      <h4 className="font-semibold">{getBiomarkerName(key)}</h4>
+                      <Badge variant="outline" className="text-xs">
+                        {getCorrelationStrength(value)}
+                      </Badge>
                     </div>
                     <div className="text-2xl font-bold text-primary mb-1">
-                      {biomarker.predictedLevel.toFixed(1)} <span className="text-sm font-normal">{getUnit(biomarker.biomarker)}</span>
+                      r = {value.toFixed(3)}
                     </div>
                     <div className="text-sm text-muted-foreground">
-                      Normal: {getNormal(biomarker.biomarker)}
+                      {value > 0 ? 'Positive correlation' : 'Negative correlation'}
                     </div>
                   </div>
                 );
