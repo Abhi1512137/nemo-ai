@@ -59,6 +59,11 @@
     --shadow-medical: 0 10px 30px -10px hsl(var(--primary) / 0.3);
     --shadow-glow: 0 0 40px hsl(var(--primary-glow) / 0.4);
     --shadow-card: 0 2px 10px -2px hsl(var(--foreground) / 0.1);
+    --shadow-ultra: 0 20px 60px -15px hsl(var(--primary) / 0.4);
+    
+    /* Ultra-precision medical animations */
+    --pulse-medical: 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    --glow-medical: 3s ease-in-out infinite alternate;
 
     --radius: 0.75rem;
 
@@ -183,5 +188,27 @@
   .precision-grid {
     background-image: radial-gradient(circle at 2px 2px, hsl(var(--primary) / 0.1) 1px, transparent 0);
     background-size: 20px 20px;
+  }
+  
+  .ultra-shadow {
+    box-shadow: var(--shadow-ultra);
+  }
+  
+  .animate-pulse-medical {
+    animation: var(--pulse-medical) pulse;
+  }
+  
+  .animate-glow-medical {
+    animation: var(--glow-medical) glow;
+  }
+  
+  .thermal-gradient {
+    background: linear-gradient(135deg, 
+      hsl(240, 100%, 70%) 0%,
+      hsl(220, 100%, 75%) 25%,
+      hsl(200, 100%, 80%) 50%,
+      hsl(30, 100%, 70%) 75%,
+      hsl(0, 100%, 65%) 100%
+    );
   }
 }
