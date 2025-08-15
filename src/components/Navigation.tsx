@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Heart, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LanguageSelector } from "@/components/LanguageSelector";
+import { useLanguage } from "@/hooks/useLanguage";
+import { useVoiceGuidance } from "@/hooks/useVoiceGuidance";
 
 interface NavigationProps {
   currentPage: string;
@@ -10,6 +13,12 @@ interface NavigationProps {
 
 export const Navigation = ({ currentPage, onNavigate }: NavigationProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { currentLanguage, changeLanguage, t } = useLanguage();
+  const { speak } = useVoiceGuidance();
+
+  const handleVoiceGuidance = () => {
+    speak(t('subtitle'), currentLanguage);
+  };
 
   const navItems = [
     { id: "overview", label: "Overview" },
@@ -27,24 +36,31 @@ export const Navigation = ({ currentPage, onNavigate }: NavigationProps) => {
               <Heart className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="font-bold text-lg text-foreground">Nemo Tech</h1>
-              <p className="text-xs text-muted-foreground">Facial Analysis for CAD Detection</p>
+              <h1 className="font-bold text-lg text-foreground">{t('appTitle')}</h1>
+              <p className="text-xs text-muted-foreground">{t('subtitle')}</p>
             </div>
           </div>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-1">
-            {navItems.map((item) => (
-              <Button
-                key={item.id}
-                variant={currentPage === item.id ? "default" : "ghost"}
-                onClick={() => onNavigate(item.id)}
-                className="font-medium"
-              >
-                {item.label}
-              </Button>
-            ))}
-            <Button className="ml-4 medical-gradient">Get Started</Button>
+          {/* Language Selector and Desktop Navigation */}
+          <div className="hidden md:flex items-center space-x-4">
+            <LanguageSelector 
+              currentLanguage={currentLanguage}
+              onLanguageChange={changeLanguage}
+              onVoiceGuidance={handleVoiceGuidance}
+            />
+            <div className="flex items-center space-x-1">
+              {navItems.map((item) => (
+                <Button
+                  key={item.id}
+                  variant={currentPage === item.id ? "default" : "ghost"}
+                  onClick={() => onNavigate(item.id)}
+                  className="font-medium"
+                >
+                  {item.label}
+                </Button>
+              ))}
+              <Button className="ml-4 medical-gradient">Get Started</Button>
+            </div>
           </div>
 
           {/* Mobile menu button */}
@@ -62,6 +78,13 @@ export const Navigation = ({ currentPage, onNavigate }: NavigationProps) => {
         {isMenuOpen && (
           <div className="md:hidden py-4 border-t border-border">
             <div className="flex flex-col space-y-2">
+              <div className="mb-4">
+                <LanguageSelector 
+                  currentLanguage={currentLanguage}
+                  onLanguageChange={changeLanguage}
+                  onVoiceGuidance={handleVoiceGuidance}
+                />
+              </div>
               {navItems.map((item) => (
                 <Button
                   key={item.id}
