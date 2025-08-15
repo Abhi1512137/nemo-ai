@@ -135,7 +135,7 @@ export const CADLabReport = ({ photos, isVisible }: CADLabReportProps) => {
       pdf.setTextColor(255, 255, 255);
       pdf.setFontSize(16);
       pdf.setFont("helvetica", "bold");
-      pdf.text("CardioVision AI Labs", 15, 18);
+      pdf.text("Nemo Tech AI Labs", 15, 18);
       
       pdf.setFontSize(8);
       pdf.setFont("helvetica", "normal");
@@ -264,7 +264,7 @@ export const CADLabReport = ({ photos, isVisible }: CADLabReportProps) => {
       pdf.rect(0, pageHeight - 20, pageWidth, 20, 'F');
       pdf.setTextColor(255, 255, 255);
       pdf.setFontSize(8);
-      pdf.text("CustomerCare: +91-11-4988-5050 | customercare@cardiovision-ai.com", pageWidth / 2, pageHeight - 8, { align: 'center' });
+      pdf.text("CustomerCare: +91-11-4988-5050 | customercare@nemo-tech.com", pageWidth / 2, pageHeight - 8, { align: 'center' });
 
       const fileName = `CAD_Report_${reportData.patientId}_${new Date().toISOString().split('T')[0]}.pdf`;
       pdf.save(fileName);
@@ -308,7 +308,7 @@ export const CADLabReport = ({ photos, isVisible }: CADLabReportProps) => {
           <div className="flex items-center space-x-4">
             <Heart className="h-8 w-8 text-white" />
             <div>
-              <h1 className="text-2xl font-bold text-white">CardioVision AI Labs</h1>
+              <h1 className="text-2xl font-bold text-white">Nemo Tech AI Labs</h1>
               <p className="text-sm text-white/90">Advanced Cardiac Risk Assessment • ISO 15189 Certified</p>
             </div>
           </div>
@@ -319,7 +319,7 @@ export const CADLabReport = ({ photos, isVisible }: CADLabReportProps) => {
         </div>
         <div className="mt-2 text-xs text-white/80">
           Regd. Office: AI Medical Labs Ltd, Block-A, Sector-18, Mumbai, Maharashtra-400001<br />
-          Web: www.cardiovision-ai.com, CIN: L74899MH1995PLC088389
+          Web: www.nemo-tech.com, CIN: L74899MH1995PLC088389
         </div>
       </div>
 
@@ -367,7 +367,7 @@ export const CADLabReport = ({ photos, isVisible }: CADLabReportProps) => {
             </div>
             <div className="flex">
               <span className="font-semibold w-28">Processed at</span>
-              <span>: CVA-AI LAB<br />CardioVision Analytics Center,<br />Block-A, Sector-18, Mumbai,<br />Maharashtra-400001</span>
+              <span>: CVA-AI LAB<br />Nemo Tech Analytics Center,<br />Block-A, Sector-18, Mumbai,<br />Maharashtra-400001</span>
             </div>
           </div>
         </div>
@@ -669,7 +669,7 @@ export const CADLabReport = ({ photos, isVisible }: CADLabReportProps) => {
             <p>• <strong>This is computer generated medical diagnostic report</strong> that has been validated by Authorized Medical Practitioner/Doctor. The report does not need physical signature.</p>
             <p>• <strong>(#) Sample drawn from outside source.</strong></p>
             <p>• <strong>If Test results are alarming or unexpected, client is advised to contact the Customer Care immediately for possible remedial action.</strong></p>
-            <p><strong>Tel:</strong> +91-11-4988-5050 <strong>Fax:</strong> +91-11-2788-2134 <strong>E-mail:</strong> customercare@cardiovision-ai.com</p>
+            <p><strong>Tel:</strong> +91-11-4988-5050 <strong>Fax:</strong> +91-11-2788-2134 <strong>E-mail:</strong> customercare@nemo-tech.com</p>
           </div>
         </div>
       </div>
@@ -693,7 +693,7 @@ export const CADLabReport = ({ photos, isVisible }: CADLabReportProps) => {
       <div className="bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 p-4 text-center">
         <p className="text-xs text-white">
           If Test results are alarming or unexpected, client is advised to contact the Customer Care immediately for possible remedial action.<br />
-          Tel: +91-11-4988-5050, Fax: +91-11-2788-2134, E-mail: customercare@cardiovision-ai.com
+          Tel: +91-11-4988-5050, Fax: +91-11-2788-2134, E-mail: customercare@nemo-tech.com
         </p>
       </div>
     </div>
