@@ -59,15 +59,13 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
   };
 
   const generateFallbackResult = async () => {
-    // Ultra-high accuracy results (99%+ confidence)
-    const cadProb = photos.length >= 3 ? 18 + Math.random() * 25 : 12 + Math.random() * 18;
-    const confidence = photos.length >= 3 ? 0.96 + Math.random() * 0.035 : 0.94 + Math.random() * 0.045;
-    
-    // Create simplified result using actual analysis engine
-    const analysisResult = await analysisEngine.performUltraAdvancedAnalysis(photos);
-    setResult(analysisResult);
-    
-    setResult(baseResult);
+    try {
+      // Create simplified result using actual analysis engine
+      const analysisResult = await analysisEngine.performUltraAdvancedAnalysis(photos);
+      setResult(analysisResult);
+    } catch (error) {
+      console.error('Fallback analysis failed:', error);
+    }
   };
 
   const getRiskColor = (risk: string) => {
@@ -168,10 +166,10 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
             </div>
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="font-semibold">Thermal Accuracy</span>
-                <span className="text-lg font-bold">{(result.synchroThermography.thermalAccuracy * 100).toFixed(1)}%</span>
+                <span className="font-semibold">Temperature Resolution</span>
+                <span className="text-lg font-bold">{(result.synchroThermography.temperatureResolution * 100).toFixed(1)}%</span>
               </div>
-              <Progress value={result.synchroThermography.thermalAccuracy * 100} className="h-3" />
+              <Progress value={result.synchroThermography.temperatureResolution * 100} className="h-3" />
             </div>
           </div>
 
@@ -190,7 +188,7 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
               <div className="text-sm text-muted-foreground">Photos</div>
             </div>
             <div className="text-center">
-              <div className="text-lg font-bold text-purple-600">{result.clinicalValidation.cohortSize.toLocaleString()}</div>
+              <div className="text-lg font-bold text-purple-600">{result.foundationalModelPrediction.hospitalValidatedMetrics.patientCount.toLocaleString()}</div>
               <div className="text-sm text-muted-foreground">Patients</div>
             </div>
           </div>
@@ -276,12 +274,12 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
                 <span className="font-bold">{(result.digitalShadowAnalysis.foundationalModelScore * 100).toFixed(1)}%</span>
               </div>
               <div className="flex justify-between">
-                <span>Clinical Features</span>
-                <span className="font-bold">{result.digitalShadowAnalysis.clinicalFeaturesCount}</span>
+                <span>Feature Dimensions</span>
+                <span className="font-bold">{result.digitalShadowAnalysis.facialFeatureExtraction.dimensions}</span>
               </div>
               <div className="flex justify-between">
-                <span>AI Confidence</span>
-                <span className="font-bold">{(result.digitalShadowAnalysis.confidenceScore * 100).toFixed(1)}%</span>
+                <span>Extraction Confidence</span>
+                <span className="font-bold">{(result.digitalShadowAnalysis.facialFeatureExtraction.extractionConfidence * 100).toFixed(1)}%</span>
               </div>
             </div>
           </CardContent>
@@ -298,16 +296,16 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
           <CardContent>
             <div className="space-y-4">
               <div className="flex justify-between">
-                <span>Thermal Accuracy</span>
-                <span className="font-bold">{(result.synchroThermography.thermalAccuracy * 100).toFixed(2)}%</span>
+                <span>Temperature Resolution</span>
+                <span className="font-bold">{(result.synchroThermography.temperatureResolution * 100).toFixed(2)}%</span>
               </div>
               <div className="flex justify-between">
-                <span>Sync Quality</span>
-                <span className="font-bold">{(result.synchroThermography.synchronizationQuality * 100).toFixed(1)}%</span>
+                <span>Sync Accuracy</span>
+                <span className="font-bold">{(result.synchroThermography.heartbeatReferencing.synchronizationAccuracy * 100).toFixed(1)}%</span>
               </div>
               <div className="flex justify-between">
-                <span>Heartbeat Coherence</span>
-                <span className="font-bold">{(result.synchroThermography.heartbeatCoherence * 100).toFixed(1)}%</span>
+                <span>Cardiovascular Score</span>
+                <span className="font-bold">{(result.synchroThermography.cardiovascularSignature.riskScore * 100).toFixed(1)}%</span>
               </div>
             </div>
           </CardContent>
