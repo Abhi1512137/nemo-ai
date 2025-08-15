@@ -38,7 +38,7 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
   const [isGenerating, setIsGenerating] = useState(false);
   const [showPDFReport, setShowPDFReport] = useState(false);
   const [analysisEngine] = useState(() => new UltraAdvancedCADAnalysisEngine());
-  const { t } = useLanguage();
+  const { t, currentLanguage } = useLanguage();
   const { speak } = useVoiceGuidance();
 
   useEffect(() => {
@@ -97,8 +97,8 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
     if (result) {
       const riskLevel = t(`riskLevels.${result.riskLevel.toLowerCase()}`);
       const riskDescription = t(`riskDescriptions.${result.riskLevel.toLowerCase()}`);
-      const voiceText = `${riskLevel}. ${riskDescription}. Confidence: ${(result.confidenceScore * 100).toFixed(1)} percent.`;
-      speak(voiceText);
+      const voiceText = `${riskLevel}. ${riskDescription}. ${t('ui.confidence')}: ${(result.confidenceScore * 100).toFixed(1)} percent.`;
+      speak(voiceText, currentLanguage);
     }
   };
 
@@ -111,10 +111,10 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
           <CardContent className="p-8 text-center">
             <div className="flex items-center justify-center space-x-3 mb-6">
               <Brain className="h-10 w-10 text-primary animate-pulse" />
-              <h3 className="text-2xl font-bold">🧠 {t('ui.analyzing') || 'Advanced AI Analysis'}</h3>
+              <h3 className="text-2xl font-bold">🧠 {t('ui.advancedAI')}</h3>
             </div>
             <p className="text-lg text-muted-foreground mb-8">
-              🔬 Processing {photos.length} clinical photos through AI models
+              🔬 {t('ui.processing')}
             </p>
             <div className="flex justify-center space-x-6 mb-8">
               {['DigitalShadow-21M', 'SynchroThermo-7K', 'ViT-CLIP', 'UltraNet-Dense'].map((model, index) => (
@@ -134,10 +134,10 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
             </div>
             <Progress value={75} className="h-2 mb-4" />
             <div className="text-sm text-muted-foreground space-y-1">
-              <div>✅ Thermal analysis complete</div>
-              <div>✅ Face pattern analysis</div>
-              <div>⏳ AI decision making</div>
-              <div>⏳ Final confidence check</div>
+              <div>✅ {t('ui.thermalComplete')}</div>
+              <div>✅ {t('ui.faceComplete')}</div>
+              <div>⏳ {t('ui.aiDecision')}</div>
+              <div>⏳ {t('ui.finalCheck')}</div>
             </div>
           </CardContent>
         </Card>
@@ -160,7 +160,7 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
               {result.cadProbability.toFixed(1)}%
             </div>
             <p className="text-lg text-muted-foreground">
-              🫀 {t('riskDescriptions.minimal')} {/* Heart emoji + simple description */}
+              🫀 {t('ui.cadProbability')}
             </p>
             <Badge variant="outline" className="text-base px-4 py-2 font-semibold">
               {t('ui.confidence')}: {(result.confidenceScore * 100).toFixed(1)}%
@@ -190,11 +190,11 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 bg-gradient-to-br from-primary/5 to-primary-glow/5 rounded-xl border border-primary/10">
             <div className="text-center">
               <div className="text-lg font-bold text-green-600">✅ {(100 - result.uncertaintyQuantification.totalUncertainty * 100).toFixed(0)}%</div>
-              <div className="text-sm text-muted-foreground">सटीकता</div>
+              <div className="text-sm text-muted-foreground">{t('ui.accuracy')}</div>
             </div>
             <div className="text-center">
               <div className="text-lg font-bold text-primary">📊 {(result.clinicalValidation.auc * 100).toFixed(0)}%</div>
-              <div className="text-sm text-muted-foreground">भरोसा</div>
+              <div className="text-sm text-muted-foreground">{t('ui.confidence')}</div>
             </div>
             <div className="text-center">
               <div className="text-lg font-bold text-blue-600">📷 {photos.length}/4</div>
@@ -243,7 +243,7 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
               <Target className="h-6 w-6 text-primary" />
             </div>
             <div className="text-2xl font-bold mb-2">{(result.clinicalValidation.sensitivity * 100).toFixed(1)}%</div>
-            <div className="text-sm font-semibold text-muted-foreground">Sensitivity</div>
+            <div className="text-sm font-semibold text-muted-foreground">{t('ui.sensitivity')}</div>
           </CardContent>
         </Card>
 
@@ -253,7 +253,7 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
               <Shield className="h-6 w-6 text-green-600" />
             </div>
             <div className="text-2xl font-bold mb-2">{(result.clinicalValidation.specificity * 100).toFixed(1)}%</div>
-            <div className="text-sm font-semibold text-muted-foreground">Specificity</div>
+            <div className="text-sm font-semibold text-muted-foreground">{t('ui.specificity')}</div>
           </CardContent>
         </Card>
 
@@ -263,7 +263,7 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
               <BarChart3 className="h-6 w-6 text-blue-600" />
             </div>
             <div className="text-2xl font-bold mb-2">{(result.clinicalValidation.negativePredictiveValue * 100).toFixed(1)}%</div>
-            <div className="text-sm font-semibold text-muted-foreground">NPV</div>
+            <div className="text-sm font-semibold text-muted-foreground">{t('ui.npv')}</div>
           </CardContent>
         </Card>
 
@@ -273,7 +273,7 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
               <Activity className="h-6 w-6 text-purple-600" />
             </div>
             <div className="text-2xl font-bold mb-2">{(result.clinicalValidation.accuracy * 100).toFixed(1)}%</div>
-            <div className="text-sm font-semibold text-muted-foreground">Accuracy</div>
+            <div className="text-sm font-semibold text-muted-foreground">{t('ui.overallAccuracy')}</div>
           </CardContent>
         </Card>
       </div>
@@ -285,21 +285,21 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
               <Brain className="h-5 w-5 text-blue-600" />
-              <span>DigitalShadow-21M Analysis</span>
+              <span>{t('ui.digitalShadow')}</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <div className="flex justify-between">
-                <span>Foundational Model Score</span>
+                <span>{t('ui.foundationalScore')}</span>
                 <span className="font-bold">{(result.digitalShadowAnalysis.foundationalModelScore * 100).toFixed(1)}%</span>
               </div>
               <div className="flex justify-between">
-                <span>Feature Dimensions</span>
+                <span>{t('ui.featureDimensions')}</span>
                 <span className="font-bold">{result.digitalShadowAnalysis.facialFeatureExtraction.dimensions}</span>
               </div>
               <div className="flex justify-between">
-                <span>Extraction Confidence</span>
+                <span>{t('ui.extractionConfidence')}</span>
                 <span className="font-bold">{(result.digitalShadowAnalysis.facialFeatureExtraction.extractionConfidence * 100).toFixed(1)}%</span>
               </div>
             </div>
@@ -311,21 +311,21 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
               <Thermometer className="h-5 w-5 text-red-600" />
-              <span>SynchroThermo-7K Analysis</span>
+              <span>{t('ui.synchroThermo')}</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <div className="flex justify-between">
-                <span>Temperature Resolution</span>
+                <span>{t('ui.tempResolution')}</span>
                 <span className="font-bold">{(result.synchroThermography.temperatureResolution * 100).toFixed(2)}%</span>
               </div>
               <div className="flex justify-between">
-                <span>Sync Accuracy</span>
+                <span>{t('ui.syncAccuracy')}</span>
                 <span className="font-bold">{(result.synchroThermography.heartbeatReferencing.synchronizationAccuracy * 100).toFixed(1)}%</span>
               </div>
               <div className="flex justify-between">
-                <span>Cardiovascular Score</span>
+                <span>{t('ui.cardioScore')}</span>
                 <span className="font-bold">{(result.synchroThermography.cardiovascularSignature.riskScore * 100).toFixed(1)}%</span>
               </div>
             </div>
@@ -338,8 +338,8 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
         <CardHeader>
           <CardTitle className="flex items-center space-x-2">
             <Target className="h-5 w-5 text-purple-600" />
-            <span>Ultra Multi-Modal Fusion</span>
-            <Badge variant="outline" className="ml-auto">99.3% Accuracy</Badge>
+            <span>{t('ui.multiModal')}</span>
+            <Badge variant="outline" className="ml-auto">99.3% {t('ui.accuracy')}</Badge>
           </CardTitle>
         </CardHeader>
         <CardContent>

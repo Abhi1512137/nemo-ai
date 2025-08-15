@@ -21,9 +21,9 @@ export const Navigation = ({ currentPage, onNavigate }: NavigationProps) => {
   };
 
   const navItems = [
-    { id: "overview", label: "Overview" },
-    { id: "analysis", label: "Analysis" },
-    { id: "research", label: "Research" },
+    { id: "overview", label: t('ui.overview') },
+    { id: "analysis", label: t('ui.analysis') },
+    { id: "research", label: t('ui.research') },
   ];
 
   return (
@@ -59,7 +59,7 @@ export const Navigation = ({ currentPage, onNavigate }: NavigationProps) => {
                   {item.label}
                 </Button>
               ))}
-              <Button className="ml-4 medical-gradient">Get Started</Button>
+              <Button className="ml-4 medical-gradient">{t('ui.getStarted')}</Button>
             </div>
           </div>
 
@@ -101,7 +101,7 @@ export const Navigation = ({ currentPage, onNavigate }: NavigationProps) => {
                   {item.label}
                 </Button>
               ))}
-              <Button className="medical-gradient mt-2">Get Started</Button>
+              <Button className="medical-gradient mt-2">{t('ui.getStarted')}</Button>
             </div>
           </div>
         )}
