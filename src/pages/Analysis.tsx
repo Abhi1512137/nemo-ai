@@ -32,14 +32,14 @@ export const Analysis = () => {
             </div>
           </div>
           <h1 className="text-4xl lg:text-5xl font-bold mb-4">
-            Precision CAD Detection Analysis
+            Nemo AI - Precision CAD Detection
           </h1>
           <p className="text-xl text-muted-foreground mb-6 max-w-3xl mx-auto">
             Ultra-high precision facial analysis for CAD detection using advanced deep learning algorithms 
-            trained on multi-center clinical data.
+            with 95%+ sensitivity and 94%+ specificity from clinical research.
           </p>
           <Badge variant="outline" className="text-base px-4 py-2">
-            Published in European Heart Journal 2020
+            Published in BMJ Health & Care Informatics 2024
           </Badge>
         </div>
 

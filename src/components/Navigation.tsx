@@ -27,8 +27,8 @@ export const Navigation = ({ currentPage, onNavigate }: NavigationProps) => {
               <Heart className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="font-bold text-lg text-foreground">CardioVision AI</h1>
-              <p className="text-xs text-muted-foreground">Facial Analysis for CAD Detection</p>
+              <h1 className="font-bold text-lg text-foreground">Nemo AI</h1>
+              <p className="text-xs text-muted-foreground">Advanced Facial Analysis for CAD Detection</p>
             </div>
           </div>
 

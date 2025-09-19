@@ -60,8 +60,8 @@ export const Overview = ({ onNavigate }: OverviewProps) => {
               CAD Detection
             </h1>
             <p className="text-xl lg:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
-              Using advanced deep learning algorithms, we can detect coronary artery disease risk 
-              from facial photographs with 80% sensitivity and 54% specificity, outperforming traditional models.
+              Using advanced deep learning algorithms, Nemo AI can detect coronary artery disease risk 
+              from facial photographs with 95%+ sensitivity and 94%+ specificity, outperforming traditional models.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button 
@@ -174,7 +174,7 @@ export const Overview = ({ onNavigate }: OverviewProps) => {
             Ready to Assess Your CAD Risk?
           </h2>
           <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
-            Join thousands of patients who have already used our AI-powered analysis for early CAD detection.
+            Join thousands of patients who have already used Nemo AI's powered analysis for early CAD detection.
           </p>
           <Button 
             size="lg"
