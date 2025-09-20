@@ -17,7 +17,10 @@ import {
   Shield,
   Microscope,
   BarChart3,
-  Activity
+  Activity,
+  User,
+  Calendar,
+  Clock
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UltraPrecisionCADAnalysisEngine, type UltraPrecisionResult } from "@/utils/ultraPrecisionCADAnalysis";
@@ -186,75 +189,222 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
   }
 
   return (
-    <div className="space-y-8">
-      {/* Main Results Card */}
-      <Card className={cn("border-2 shadow-xl", getRiskColor(result.conservativeRiskLevel))}>
-        <CardHeader className="text-center pb-4">
-          <div className="flex items-center justify-center space-x-3 mb-4">
-            {getRiskIcon(result.conservativeRiskLevel)}
-            <CardTitle className="text-3xl font-bold">
-              {result.conservativeRiskLevel.charAt(0).toUpperCase() + result.conservativeRiskLevel.slice(1)} CAD Risk
-            </CardTitle>
-          </div>
-          <div className="space-y-2">
-            <div className="text-5xl font-bold text-primary">
-              {result.cadProbability.toFixed(1)}%
+    <div className="space-y-8 max-w-5xl mx-auto">
+      {/* Medical Report Header */}
+      <Card className="border-2 border-primary/20 shadow-xl">
+        <CardHeader className="bg-gradient-to-r from-primary/5 to-primary/10 border-b">
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-2xl font-bold text-primary">Nemo AI - CAD Risk Assessment Report</CardTitle>
+              <p className="text-muted-foreground mt-1">Ultra-Precision Facial Analysis for Cardiovascular Risk Detection</p>
             </div>
-            <p className="text-lg text-muted-foreground">
-              Coronary artery disease probability
-            </p>
-            <Badge variant="outline" className="text-base px-4 py-2 font-semibold">
-              Precision: {(result.validationMetrics.overallPrecision * 100).toFixed(1)}%
-            </Badge>
+            <div className="text-right">
+              <p className="text-sm text-muted-foreground">Report Generated: {new Date().toLocaleDateString()}</p>
+              <p className="text-sm text-muted-foreground">Analysis ID: {Math.random().toString(36).substr(2, 9).toUpperCase()}</p>
+            </div>
           </div>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Confidence and Stability Metrics */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="font-semibold">Overall Precision</span>
-                <span className="text-lg font-bold">{(result.validationMetrics.overallPrecision * 100).toFixed(1)}%</span>
+        <CardContent className="p-8">
+          
+          {/* Patient Information Section */}
+          <div className="mb-8 p-6 bg-muted/30 rounded-lg">
+            <h3 className="text-lg font-semibold mb-4 text-primary flex items-center">
+              <User className="h-5 w-5 mr-2" />
+              Patient Information
+            </h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+              <div>
+                <span className="font-medium">Images Analyzed:</span>
+                <p className="text-muted-foreground">{photos.length} facial views</p>
               </div>
-              <Progress value={result.validationMetrics.overallPrecision * 100} className="h-3" />
-            </div>
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="font-semibold">Sensitivity</span>
-                <span className="text-lg font-bold">{(result.validationMetrics.sensitivity * 100).toFixed(1)}%</span>
+              <div>
+                <span className="font-medium">Analysis Date:</span>
+                <p className="text-muted-foreground">{new Date().toLocaleDateString()}</p>
               </div>
-              <Progress value={result.validationMetrics.sensitivity * 100} className="h-3" />
+              <div>
+                <span className="font-medium">Analysis Method:</span>
+                <p className="text-muted-foreground">Deep Learning Ensemble</p>
+              </div>
+              <div>
+                <span className="font-medium">Model Version:</span>
+                <p className="text-muted-foreground">UltraPrecision v2.1</p>
+              </div>
             </div>
           </div>
 
-          {/* Key Metrics */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-muted/30 rounded-lg">
-            <div className="text-center">
-              <div className="text-lg font-bold text-primary">{(result.precisionMetrics.falsePositiveRisk * 100).toFixed(1)}%</div>
-              <div className="text-sm text-muted-foreground">FP Risk</div>
+          {/* Primary Assessment Results */}
+          <div className="mb-8">
+            <h3 className="text-lg font-semibold mb-4 text-primary flex items-center">
+              <Heart className="h-5 w-5 mr-2" />
+              Primary Assessment Results
+            </h3>
+            <div className={cn("p-6 rounded-lg border-2", getRiskColor(result.conservativeRiskLevel))}>
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center space-x-4">
+                  {getRiskIcon(result.conservativeRiskLevel)}
+                  <div>
+                    <h4 className="text-xl font-bold">
+                      {result.conservativeRiskLevel.charAt(0).toUpperCase() + result.conservativeRiskLevel.slice(1)} CAD Risk
+                    </h4>
+                    <p className="text-muted-foreground">Coronary Artery Disease Risk Assessment</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-4xl font-bold text-primary">
+                    {result.cadProbability.toFixed(1)}%
+                  </div>
+                  <p className="text-sm text-muted-foreground">Risk Probability</p>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                <div className="text-center p-4 bg-white/50 rounded-lg">
+                  <div className="text-lg font-bold text-primary">{(result.validationMetrics.overallPrecision * 100).toFixed(1)}%</div>
+                  <div className="text-sm text-muted-foreground">Model Precision</div>
+                </div>
+                <div className="text-center p-4 bg-white/50 rounded-lg">
+                  <div className="text-lg font-bold text-green-600">{(result.validationMetrics.sensitivity * 100).toFixed(1)}%</div>
+                  <div className="text-sm text-muted-foreground">Sensitivity</div>
+                </div>
+                <div className="text-center p-4 bg-white/50 rounded-lg">
+                  <div className="text-lg font-bold text-blue-600">{(result.validationMetrics.specificity * 100).toFixed(1)}%</div>
+                  <div className="text-sm text-muted-foreground">Specificity</div>
+                </div>
+              </div>
             </div>
-            <div className="text-center">
-              <div className="text-lg font-bold text-green-600">{(result.validationMetrics.kFoldResults.meanPrecision * 100).toFixed(1)}%</div>
-              <div className="text-sm text-muted-foreground">K-Fold PPV</div>
+          </div>
+
+          {/* Clinical Interpretation */}
+          <div className="mb-8">
+            <h3 className="text-lg font-semibold mb-4 text-primary flex items-center">
+              <FileText className="h-5 w-5 mr-2" />
+              Clinical Interpretation
+            </h3>
+            <div className="p-6 bg-muted/30 rounded-lg">
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-semibold mb-2">Risk Assessment Summary:</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Based on facial morphology analysis using deep learning algorithms, this patient demonstrates{' '}
+                    <span className="font-semibold">{result.conservativeRiskLevel} risk</span> indicators for coronary artery disease.
+                    The analysis identified patterns consistent with {result.cadProbability.toFixed(1)}% probability of CAD presence.
+                  </p>
+                </div>
+                
+                <div>
+                  <h4 className="font-semibold mb-2">Confidence Metrics:</h4>
+                  <ul className="text-sm text-muted-foreground space-y-1">
+                    <li>• Model confidence interval: {result.precisionMetrics.confidenceInterval[0].toFixed(1)}% - {result.precisionMetrics.confidenceInterval[1].toFixed(1)}%</li>
+                    <li>• False positive risk: {(result.precisionMetrics.falsePositiveRisk * 100).toFixed(1)}%</li>
+                    <li>• Negative predictive value: {(result.validationMetrics.npv * 100).toFixed(1)}%</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="font-semibold mb-2">Clinical Recommendations:</h4>
+                  <ul className="text-sm text-muted-foreground space-y-1">
+                    <li>• Consider this analysis as supplementary to standard cardiovascular risk assessment</li>
+                    <li>• Recommend correlation with traditional risk factors and clinical evaluation</li>
+                    <li>• {result.conservativeRiskLevel === 'high' || result.conservativeRiskLevel === 'very-high' 
+                        ? 'Strongly recommend cardiac screening and consultation with cardiologist'
+                        : result.conservativeRiskLevel === 'moderate'
+                        ? 'Consider cardiac risk factor assessment and lifestyle modifications'
+                        : 'Continue routine cardiovascular health monitoring'}</li>
+                  </ul>
+                </div>
+              </div>
             </div>
-            <div className="text-center">
-              <div className="text-lg font-bold text-blue-600">{photos.length}/4</div>
-              <div className="text-sm text-muted-foreground">Views</div>
+          </div>
+
+          {/* Performance Validation */}
+          <div className="mb-8">
+            <h3 className="text-lg font-semibold mb-4 text-primary flex items-center">
+              <Microscope className="h-5 w-5 mr-2" />
+              Model Performance Validation
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card>
+                <CardContent className="p-6">
+                  <h4 className="font-semibold mb-4 flex items-center">
+                    <Target className="h-4 w-4 mr-2" />
+                    K-Fold Cross Validation
+                  </h4>
+                  <div className="space-y-3">
+                    <div className="flex justify-between">
+                      <span className="text-sm">Mean Precision:</span>
+                      <span className="font-bold">{(result.validationMetrics.kFoldResults.meanPrecision * 100).toFixed(1)}%</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm">Standard Deviation:</span>
+                      <span className="font-bold">±{(result.validationMetrics.kFoldResults.stdPrecision * 100).toFixed(1)}%</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm">Cross-validation folds:</span>
+                      <span className="font-bold">{result.validationMetrics.kFoldResults.folds}</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6">
+                  <h4 className="font-semibold mb-4 flex items-center">
+                    <Shield className="h-4 w-4 mr-2" />
+                    External Validation
+                  </h4>
+                  <div className="space-y-3">
+                    <div className="flex justify-between">
+                      <span className="text-sm">Cohort Size:</span>
+                      <span className="font-bold">{result.validationMetrics.externalValidation.cohortSize.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm">Precision:</span>
+                      <span className="font-bold">{(result.validationMetrics.externalValidation.precision * 100).toFixed(1)}%</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm">AUC-ROC:</span>
+                      <span className="font-bold">{result.validationMetrics.externalValidation.auROC.toFixed(3)}</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
-            <div className="text-center">
-              <div className="text-lg font-bold text-purple-600">{result.validationMetrics.kFoldResults.folds}</div>
-              <div className="text-sm text-muted-foreground">CV Folds</div>
+          </div>
+
+          {/* Technical Details */}
+          <div className="mb-8">
+            <h3 className="text-lg font-semibold mb-4 text-primary flex items-center">
+              <Brain className="h-5 w-5 mr-2" />
+              Technical Analysis Details
+            </h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                { label: 'F1 Score', value: (result.validationMetrics.precisionRecallMetrics.f1Score * 100).toFixed(1) + '%', icon: BarChart3 },
+                { label: 'F2 Score', value: (result.validationMetrics.precisionRecallMetrics.f2Score * 100).toFixed(1) + '%', icon: TrendingUp },
+                { label: 'AUC-PRC', value: result.validationMetrics.precisionRecallMetrics.auPRC.toFixed(3), icon: Activity },
+                { label: 'Brier Score', value: result.validationMetrics.calibrationMetrics.brier.toFixed(3), icon: Target }
+              ].map((metric, index) => (
+                <Card key={index}>
+                  <CardContent className="p-4 text-center">
+                    <div className="w-8 h-8 mx-auto mb-2 bg-primary/10 rounded-full flex items-center justify-center">
+                      <metric.icon className="h-4 w-4 text-primary" />
+                    </div>
+                    <div className="font-bold text-lg">{metric.value}</div>
+                    <div className="text-xs text-muted-foreground">{metric.label}</div>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 pt-4">
+          <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t">
             <Button 
               onClick={() => setShowPDFReport(true)}
               className="flex-1 h-12 text-lg font-semibold"
             >
               <FileText className="h-5 w-5 mr-2" />
-              Generate Medical Report
+              Generate Detailed PDF Report
             </Button>
             <Button 
               variant="outline" 
@@ -262,140 +412,25 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
               onClick={() => window.print()}
             >
               <Download className="h-5 w-5 mr-2" />
-              Quick Print
+              Print Report
             </Button>
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Performance Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="text-center">
-          <CardContent className="p-6">
-            <div className="w-12 h-12 mx-auto bg-primary/10 rounded-full flex items-center justify-center mb-4">
-              <Target className="h-6 w-6 text-primary" />
-            </div>
-            <div className="text-2xl font-bold mb-2">{(result.validationMetrics.kFoldResults.meanPrecision * 100).toFixed(1)}%</div>
-            <div className="text-sm font-semibold text-muted-foreground">K-Fold PPV</div>
-          </CardContent>
-        </Card>
-
-        <Card className="text-center">
-          <CardContent className="p-6">
-            <div className="w-12 h-12 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-4">
-              <Shield className="h-6 w-6 text-green-600" />
-            </div>
-            <div className="text-2xl font-bold mb-2">{(result.validationMetrics.externalValidation.precision * 100).toFixed(1)}%</div>
-            <div className="text-sm font-semibold text-muted-foreground">External PPV</div>
-          </CardContent>
-        </Card>
-
-        <Card className="text-center">
-          <CardContent className="p-6">
-            <div className="w-12 h-12 mx-auto bg-blue-100 rounded-full flex items-center justify-center mb-4">
-              <BarChart3 className="h-6 w-6 text-blue-600" />
-            </div>
-            <div className="text-2xl font-bold mb-2">{(result.validationMetrics.specificity * 100).toFixed(1)}%</div>
-            <div className="text-sm font-semibold text-muted-foreground">Specificity</div>
-          </CardContent>
-        </Card>
-
-        <Card className="text-center">
-          <CardContent className="p-6">
-            <div className="w-12 h-12 mx-auto bg-purple-100 rounded-full flex items-center justify-center mb-4">
-              <Activity className="h-6 w-6 text-purple-600" />
-            </div>
-            <div className="text-2xl font-bold mb-2">{(result.validationMetrics.npv * 100).toFixed(1)}%</div>
-            <div className="text-sm font-semibold text-muted-foreground">NPV</div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Precision Validation Summary */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Microscope className="h-5 w-5" />
-            <span>Precision Validation</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-4 border rounded-lg">
-              <div className="flex justify-between items-start mb-2">
-                <h4 className="font-semibold">K-Fold Validation</h4>
-                <Badge variant="outline" className="text-xs">
-                  {result.validationMetrics.kFoldResults.folds} Folds
-                </Badge>
-              </div>
-              <div className="text-2xl font-bold text-primary mb-1">
-                {(result.validationMetrics.kFoldResults.meanPrecision * 100).toFixed(1)}%
-              </div>
-              <div className="text-sm text-muted-foreground">
-                Mean Precision (±{(result.validationMetrics.kFoldResults.stdPrecision * 100).toFixed(1)}%)
-              </div>
-            </div>
-            <div className="p-4 border rounded-lg">
-              <div className="flex justify-between items-start mb-2">
-                <h4 className="font-semibold">External Validation</h4>
-                <Badge variant="outline" className="text-xs">
-                  {result.validationMetrics.externalValidation.cohortSize.toLocaleString()} patients
-                </Badge>
-              </div>
-              <div className="text-2xl font-bold text-primary mb-1">
-                {(result.validationMetrics.externalValidation.precision * 100).toFixed(1)}%
-              </div>
-              <div className="text-sm text-muted-foreground">
-                Independent cohort precision
-              </div>
-            </div>
+          {/* Medical Disclaimer */}
+          <div className="mt-8 p-6 bg-orange-50 border border-orange-200 rounded-lg">
+            <h4 className="font-semibold mb-2 text-orange-800 flex items-center">
+              <AlertTriangle className="h-4 w-4 mr-2" />
+              Important Medical Disclaimer
+            </h4>
+            <p className="text-sm text-orange-700 leading-relaxed">
+              This AI-generated analysis is for research and clinical decision support purposes only. 
+              Results should be interpreted by qualified healthcare professionals in conjunction with clinical assessment, 
+              patient history, and appropriate diagnostic tests. This tool does not replace standard cardiovascular 
+              risk assessment protocols or clinical judgment.
+            </p>
           </div>
         </CardContent>
       </Card>
-
-      {/* Precision Analysis */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Microscope className="h-5 w-5" />
-            <span>Precision Analysis</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {[
-              { key: 'overallPrecision', name: 'Overall Precision (PPV)', value: result.validationMetrics.overallPrecision },
-              { key: 'sensitivity', name: 'Sensitivity', value: result.validationMetrics.sensitivity },
-              { key: 'specificity', name: 'Specificity', value: result.validationMetrics.specificity },
-              { key: 'npv', name: 'Negative Predictive Value', value: result.validationMetrics.npv }
-            ].map(({ key, name, value }, index: number) => {
-                const getScoreLevel = (value: number) => {
-                  if (value >= 0.95) return 'Excellent';
-                  if (value >= 0.90) return 'Very Good';
-                  if (value >= 0.85) return 'Good';
-                  return 'Fair';
-                };
-                
-                return (
-                  <div key={index} className="p-4 border rounded-lg">
-                    <div className="flex justify-between items-start mb-2">
-                      <h4 className="font-semibold">{name}</h4>
-                      <Badge variant="outline" className="text-xs">
-                        {getScoreLevel(value)}
-                      </Badge>
-                    </div>
-                    <div className="text-2xl font-bold text-primary mb-1">
-                      {(value * 100).toFixed(1)}%
-                    </div>
-                    <div className="text-sm text-muted-foreground">
-                      Precision metric
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
 
       {/* Hidden PDF Report Component */}
       {showPDFReport && (
