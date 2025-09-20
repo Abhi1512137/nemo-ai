@@ -577,7 +577,7 @@ class UltraPrecisionCADAnalysisEngine {
    */
   private estimateFalsePositiveRisk(prediction: number, models: any): number {
     // Calculate FP risk based on prediction strength and model agreement
-    const modelVariance = this.calculateModelVariance(Object.values(models).map(m => m.prediction));
+    const modelVariance = this.calculateModelVariance(Object.values(models).map((m: any) => m.prediction));
     const predictionStrength = Math.max(0, prediction - this.precisionThreshold);
     
     // Higher variance or weaker prediction = higher FP risk
@@ -871,4 +871,4 @@ class UltraPrecisionCADAnalysisEngine {
 }
 
 // Export the ultra-precision engine and key interfaces
-export { UltraPrecisionCADAnalysisEngine, type UltraPrecisionResult, type UltraPrecisionValidation, type PrecisionUncertaintyMetrics };
+export { UltraPrecisionCADAnalysisEngine };
