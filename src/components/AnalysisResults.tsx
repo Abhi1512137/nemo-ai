@@ -28,10 +28,10 @@ interface AnalysisResultsProps {
 }
 
 export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => {
-  const [result, setResult] = useState<AdvancedAnalysisResult | null>(null);
+  const [result, setResult] = useState<UltraPrecisionResult | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [showPDFReport, setShowPDFReport] = useState(false);
-  const [analysisEngine] = useState(() => new AdvancedCADAnalysisEngine());
+  const [analysisEngine] = useState(() => new UltraPrecisionCADAnalysisEngine());
 
   useEffect(() => {
     if (isVisible && photos.length > 0 && !result) {
