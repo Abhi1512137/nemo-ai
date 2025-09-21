@@ -5,6 +5,20 @@
  */
 
 // Scientific interfaces based on peer-reviewed research
+export interface ScientificCADResult {
+  cadProbability: number;
+  conservativeRiskLevel: 'low' | 'moderate' | 'high';
+  validationMetrics: any;
+  precisionMetrics: any;
+  scientificEvidence: {
+    bmjStudyValidation: any;
+    latestResearchIntegration: any;
+    medicalGradeMetrics: any;
+  };
+  explainabilityMaps: any;
+  biasAndFairnessMetrics: any;
+}
+
 interface ScientificAnalysisResult {
   cadProbability: number;
   confidenceScore: number;
