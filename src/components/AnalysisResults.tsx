@@ -49,7 +49,7 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
     try {
       // Scientific analysis with latest research methods
       const scientificResult = await analysisEngine.performScientificAnalysis(photos);
-      setResult(scientificResult as ScientificCADResult);
+      setResult(scientificResult);
     } catch (error) {
       console.error('Scientific analysis failed:', error);
       await generateFallbackResult();
@@ -63,7 +63,7 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
     try {
       const fallbackEngine = new ScientificCADAnalysisEngine();
       const fallbackResult = await fallbackEngine.performScientificAnalysis(photos);
-      setResult(fallbackResult as ScientificCADResult);
+      setResult(fallbackResult);
     } catch (error) {
       console.error('Fallback analysis also failed:', error);
     }
