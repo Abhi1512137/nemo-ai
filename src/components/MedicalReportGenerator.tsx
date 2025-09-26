@@ -14,9 +14,10 @@ import type { ScientificCADResult } from '@/utils/scientificCADAnalysis';
 import { cn } from '@/lib/utils';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import { type OptimizedCADResult } from "@/utils/performanceOptimizedCADAnalysis";
 
 interface MedicalReportProps {
-  result: ScientificCADResult;
+  result: OptimizedCADResult;
   photos: File[];
   patientInfo?: {
     id?: string;
