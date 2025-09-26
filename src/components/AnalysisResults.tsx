@@ -132,15 +132,291 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
   }
 
   return (
-    <MedicalReportGenerator 
-      result={result}
-      photos={photos}
-      patientInfo={{
-        id: Math.random().toString(36).substr(2, 9).toUpperCase(),
-        age: undefined,
-        gender: undefined,
-        referringPhysician: undefined
-      }}
-    />
+    <div className="space-y-8">
+      {/* Primary Risk Assessment */}
+      <Card className="border-2 border-primary/20">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center space-x-3">
+              <Heart className="h-8 w-8 text-primary" />
+              <span>Primary CAD Risk Assessment</span>
+            </CardTitle>
+            <Badge className={cn("text-lg px-4 py-2", getRiskColor(result.conservativeRiskLevel))}>
+              {getRiskIcon(result.conservativeRiskLevel)}
+              <span className="ml-2 font-bold">{result.conservativeRiskLevel.toUpperCase()} RISK</span>
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="text-center p-6 bg-gradient-to-br from-primary/5 to-primary/10 rounded-lg">
+              <div className="text-4xl font-bold text-primary mb-2">
+                {(result.cadProbability * 100).toFixed(1)}%
+              </div>
+              <div className="text-sm text-muted-foreground">CAD Probability</div>
+              <Progress value={result.cadProbability * 100} className="mt-3 h-2" />
+            </div>
+            <div className="text-center p-6 bg-gradient-to-br from-green-50 to-green-100 rounded-lg">
+              <div className="text-4xl font-bold text-green-700 mb-2">
+                {(result.validationMetrics.precision * 100).toFixed(1)}%
+              </div>
+              <div className="text-sm text-muted-foreground">Model Precision</div>
+              <Progress value={result.validationMetrics.precision * 100} className="mt-3 h-2" />
+            </div>
+            <div className="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg">
+              <div className="text-4xl font-bold text-blue-700 mb-2">
+                {(result.validationMetrics.specificity * 100).toFixed(1)}%
+              </div>
+              <div className="text-sm text-muted-foreground">Specificity</div>
+              <Progress value={result.validationMetrics.specificity * 100} className="mt-3 h-2" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Scientific Evidence & Validation */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-3">
+              <Microscope className="h-6 w-6 text-primary" />
+              <span>Scientific Evidence</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium">BMJ Study Alignment</span>
+                <Badge variant="secondary">{(result.scientificEvidence.bmjStudyAlignment * 100).toFixed(1)}%</Badge>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium">Peer Review Citations</span>
+                <Badge variant="secondary">{result.scientificEvidence.peerReviewedCitations}</Badge>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium">Clinical Validation</span>
+                <Badge variant="secondary">{(result.scientificEvidence.clinicalValidationScore * 100).toFixed(1)}%</Badge>
+              </div>
+            </div>
+            <div className="mt-4 p-3 bg-muted/30 rounded-lg">
+              <p className="text-sm text-muted-foreground">
+                Analysis based on {result.scientificEvidence.peerReviewedCitations} peer-reviewed studies 
+                with {(result.scientificEvidence.bmjStudyAlignment * 100).toFixed(1)}% alignment to BMJ cardiovascular research.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-3">
+              <BarChart3 className="h-6 w-6 text-primary" />
+              <span>Model Performance</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="text-center p-3 bg-gradient-to-br from-primary/5 to-primary/10 rounded-lg">
+                <div className="text-2xl font-bold text-primary">
+                  {(result.validationMetrics.sensitivity * 100).toFixed(1)}%
+                </div>
+                <div className="text-xs text-muted-foreground">Sensitivity</div>
+              </div>
+              <div className="text-center p-3 bg-gradient-to-br from-primary/5 to-primary/10 rounded-lg">
+                <div className="text-2xl font-bold text-primary">
+                  {(result.validationMetrics.npv * 100).toFixed(1)}%
+                </div>
+                <div className="text-xs text-muted-foreground">NPV</div>
+              </div>
+              <div className="text-center p-3 bg-gradient-to-br from-primary/5 to-primary/10 rounded-lg">
+                <div className="text-2xl font-bold text-primary">
+                  {result.validationMetrics.auc.toFixed(3)}
+                </div>
+                <div className="text-xs text-muted-foreground">AUC-ROC</div>
+              </div>
+              <div className="text-center p-3 bg-gradient-to-br from-primary/5 to-primary/10 rounded-lg">
+                <div className="text-2xl font-bold text-primary">
+                  {result.validationMetrics.f1Score.toFixed(3)}
+                </div>
+                <div className="text-xs text-muted-foreground">F1-Score</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* AI Explainability & Facial Biomarkers */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-3">
+            <Brain className="h-6 w-6 text-primary" />
+            <span>AI Explainability & Facial Biomarkers</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <h4 className="font-semibold text-lg">Key Facial Biomarkers Detected</h4>
+              <div className="space-y-2">
+                {result.explainabilityMaps.facialBiomarkers.map((biomarker, index) => (
+                  <div key={index} className="flex justify-between items-center p-3 bg-muted/30 rounded-lg">
+                    <span className="text-sm font-medium">{biomarker.region}</span>
+                    <div className="flex items-center space-x-2">
+                      <Progress value={biomarker.importance * 100} className="w-20 h-2" />
+                      <Badge variant="outline">{(biomarker.importance * 100).toFixed(1)}%</Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-4">
+              <h4 className="font-semibold text-lg">Model Attention Analysis</h4>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm">Periorbital Region</span>
+                  <Badge className="bg-red-100 text-red-800">{(result.explainabilityMaps.attentionMaps.periorbital * 100).toFixed(1)}%</Badge>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm">Nasolabial Region</span>
+                  <Badge className="bg-orange-100 text-orange-800">{(result.explainabilityMaps.attentionMaps.nasolabial * 100).toFixed(1)}%</Badge>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm">Forehead Region</span>
+                  <Badge className="bg-yellow-100 text-yellow-800">{(result.explainabilityMaps.attentionMaps.forehead * 100).toFixed(1)}%</Badge>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm">Cheek Region</span>
+                  <Badge className="bg-blue-100 text-blue-800">{(result.explainabilityMaps.attentionMaps.cheek * 100).toFixed(1)}%</Badge>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Bias & Fairness Assessment */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-3">
+            <Shield className="h-6 w-6 text-primary" />
+            <span>Bias & Fairness Assessment</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg">
+              <div className="text-2xl font-bold text-green-700 mb-2">
+                {(result.biasAndFairnessMetrics.genderFairness * 100).toFixed(1)}%
+              </div>
+              <div className="text-sm text-muted-foreground">Gender Fairness</div>
+              <div className="text-xs text-green-600 mt-1">Equitable across genders</div>
+            </div>
+            <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg">
+              <div className="text-2xl font-bold text-green-700 mb-2">
+                {(result.biasAndFairnessMetrics.ageFairness * 100).toFixed(1)}%
+              </div>
+              <div className="text-sm text-muted-foreground">Age Fairness</div>
+              <div className="text-xs text-green-600 mt-1">Consistent across age groups</div>
+            </div>
+            <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg">
+              <div className="text-2xl font-bold text-green-700 mb-2">
+                {(result.biasAndFairnessMetrics.ethnicityFairness * 100).toFixed(1)}%
+              </div>
+              <div className="text-sm text-muted-foreground">Ethnicity Fairness</div>
+              <div className="text-xs text-green-600 mt-1">Balanced representation</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Clinical Recommendations & Actions */}
+      <Card className="border-2 border-orange-200 bg-gradient-to-br from-orange-50 to-yellow-50">
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-3">
+            <Activity className="h-6 w-6 text-orange-600" />
+            <span className="text-orange-800">Clinical Interpretation & Recommendations</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="p-4 bg-white/70 rounded-lg border border-orange-200">
+            <h4 className="font-semibold text-orange-800 mb-3">Recommended Actions</h4>
+            <div className="space-y-2 text-sm">
+              {result.conservativeRiskLevel === 'high' || result.conservativeRiskLevel === 'very-high' ? (
+                <>
+                  <div className="flex items-center space-x-2">
+                    <AlertTriangle className="h-4 w-4 text-red-600" />
+                    <span>Recommend immediate cardiology consultation</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Activity className="h-4 w-4 text-orange-600" />
+                    <span>Consider stress testing and echocardiogram</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Heart className="h-4 w-4 text-red-600" />
+                    <span>Evaluate traditional risk factors (cholesterol, BP, diabetes)</span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="h-4 w-4 text-green-600" />
+                    <span>Continue routine cardiovascular monitoring</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Activity className="h-4 w-4 text-blue-600" />
+                    <span>Maintain healthy lifestyle and regular check-ups</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Heart className="h-4 w-4 text-green-600" />
+                    <span>Follow standard preventive care guidelines</span>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+          <div className="flex space-x-4">
+            <Button 
+              onClick={() => setShowPDFReport(true)}
+              className="flex items-center space-x-2"
+            >
+              <FileText className="h-4 w-4" />
+              <span>Generate Medical Report</span>
+            </Button>
+            <Button variant="outline" className="flex items-center space-x-2">
+              <Download className="h-4 w-4" />
+              <span>Export Analysis Data</span>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Medical Report Modal */}
+      {showPDFReport && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-4xl max-h-[90vh] overflow-auto">
+            <div className="p-4 border-b flex justify-between items-center">
+              <h3 className="text-lg font-semibold">Medical Analysis Report</h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowPDFReport(false)}
+              >
+                ✕
+              </Button>
+            </div>
+            <MedicalReportGenerator 
+              result={result}
+              photos={photos}
+              patientInfo={{
+                id: Math.random().toString(36).substr(2, 9).toUpperCase(),
+                age: undefined,
+                gender: undefined,
+                referringPhysician: undefined
+              }}
+            />
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
