@@ -10,15 +10,14 @@ import {
   Microscope, Heart, User, Calendar, Clock,
   Eye, Map, BarChart3, CheckCircle2
 } from 'lucide-react';
-import type { ScientificCADResult } from '@/utils/scientificCADAnalysis';
+import type { UltraPrecisionResult } from '@/utils/ultraPrecisionCADEngine';
 import { cn } from '@/lib/utils';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
-import { type OptimizedCADResult } from "@/utils/performanceOptimizedCADAnalysis";
 
 interface MedicalReportProps {
-  result: OptimizedCADResult;
-  photos: File[];
+  analysisResult: UltraPrecisionResult;
+  onClose: () => void;
   patientInfo?: {
     id?: string;
     age?: number;
@@ -27,7 +26,7 @@ interface MedicalReportProps {
   };
 }
 
-export const MedicalReportGenerator: React.FC<MedicalReportProps> = ({ 
+export const MedicalReportGenerator: React.FC<MedicalReportProps> = ({ analysisResult: result, onClose, 
   result, 
   photos, 
   patientInfo = {} 
