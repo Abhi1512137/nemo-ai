@@ -171,6 +171,8 @@ export class UltraPrecisionCADEngine {
       this.runDenseNet201(photos)
     ]);
     
+    await this.yieldToMainThread();
+    
     // Step 3: Conservative ensemble voting
     const ensembleProb = this.conservativeEnsembleVote({
       vit_clip: vitResult,
@@ -187,20 +189,32 @@ export class UltraPrecisionCADEngine {
       densenet201: densenetResult
     });
     
+    await this.yieldToMainThread();
+    
     // Step 5: Calibration
     const calibratedProb = this.calibrateProbability(ensembleProb, uncertainty);
+    
+    await this.yieldToMainThread();
     
     // Step 6: Risk stratification
     const riskLevel = this.stratifyRisk(calibratedProb, uncertainty.total);
     
+    await this.yieldToMainThread();
+    
     // Step 7: Explainability generation
     const explainability = await this.generateExplainability(photos, calibratedProb);
+    
+    await this.yieldToMainThread();
     
     // Step 8: Clinical metrics estimation
     const clinicalMetrics = this.estimateClinicalMetrics(calibratedProb, uncertainty);
     
+    await this.yieldToMainThread();
+    
     // Step 9: Fairness assessment
     const fairnessMetrics = this.assessFairness();
+    
+    await this.yieldToMainThread();
     
     // Step 10: Compliance validation
     const complianceChecks = this.validateCompliance(qualityCheck, uncertainty);

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense, lazy } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UltraPrecisionCADEngine, type UltraPrecisionResult } from "@/utils/ultraPrecisionCADEngine";
-import { MedicalReportGenerator } from "@/components/MedicalReportGenerator";
+const MedicalReportGenerator = lazy(() => import("@/components/MedicalReportGenerator").then(m => ({ default: m.MedicalReportGenerator })));
 
 interface AnalysisResultsProps {
   photos: File[];
@@ -408,10 +408,12 @@ export const AnalysisResults = ({ photos, isVisible }: AnalysisResultsProps) => 
 
       {/* PDF Report Generator */}
       {showPDFReport && (
-        <MedicalReportGenerator
-          analysisResult={result}
-          onClose={() => setShowPDFReport(false)}
-        />
+        <Suspense fallback={<div className="p-6 text-center text-muted-foreground">Loading report tools…</div>}>
+          <MedicalReportGenerator
+            analysisResult={result}
+            onClose={() => setShowPDFReport(false)}
+          />
+        </Suspense>
       )}
 
       {/* Medical Disclaimer */}

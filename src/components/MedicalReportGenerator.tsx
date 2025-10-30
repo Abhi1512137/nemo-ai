@@ -12,8 +12,6 @@ import {
 } from 'lucide-react';
 import type { UltraPrecisionResult } from '@/utils/ultraPrecisionCADEngine';
 import { cn } from '@/lib/utils';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 
 interface MedicalReportProps {
   analysisResult: UltraPrecisionResult;
@@ -39,6 +37,10 @@ export const MedicalReportGenerator: React.FC<MedicalReportProps> = ({
     
     setIsGeneratingPDF(true);
     try {
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf')
+      ]);
       const canvas = await html2canvas(reportRef.current, {
         scale: 2,
         useCORS: true,
