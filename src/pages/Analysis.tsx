@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PhotoUploader } from "@/components/PhotoUploader";
 import { AnalysisResults } from "@/components/AnalysisResults";
 import { PhotoGuidelines } from "@/components/PhotoGuidelines";
+import { MedicalIntakeForm, MedicalIntakeData } from "@/components/MedicalIntakeForm";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,8 @@ import { Brain, Shield, Zap, FileText } from "lucide-react";
 export const Analysis = () => {
   const [uploadedPhotos, setUploadedPhotos] = useState<File[]>([]);
   const [showResults, setShowResults] = useState(false);
+  const [medicalData, setMedicalData] = useState<MedicalIntakeData | null>(null);
+  const [showIntakeForm, setShowIntakeForm] = useState(true);
 
   const handlePhotosChange = (photos: File[]) => {
     setUploadedPhotos(photos);
@@ -19,6 +22,11 @@ export const Analysis = () => {
 
   const handleAnalysisStart = () => {
     setShowResults(true);
+  };
+
+  const handleMedicalIntakeComplete = (data: MedicalIntakeData) => {
+    setMedicalData(data);
+    setShowIntakeForm(false);
   };
 
   return (
@@ -43,13 +51,20 @@ export const Analysis = () => {
           </Badge>
         </div>
 
-        {/* Analysis Flow */}
-        <Tabs defaultValue="upload" className="space-y-8">
-          <TabsList className="grid w-full grid-cols-3 max-w-md mx-auto">
-            <TabsTrigger value="guidelines">Guidelines</TabsTrigger>
-            <TabsTrigger value="upload">Upload & Analyze</TabsTrigger>
-            <TabsTrigger value="results">Results</TabsTrigger>
-          </TabsList>
+        {/* Medical Intake Form */}
+        {showIntakeForm ? (
+          <div className="space-y-6">
+            <MedicalIntakeForm onComplete={handleMedicalIntakeComplete} />
+          </div>
+        ) : (
+          <>
+            {/* Analysis Flow */}
+            <Tabs defaultValue="upload" className="space-y-8">
+              <TabsList className="grid w-full grid-cols-3 max-w-md mx-auto">
+                <TabsTrigger value="guidelines">Guidelines</TabsTrigger>
+                <TabsTrigger value="upload">Upload & Analyze</TabsTrigger>
+                <TabsTrigger value="results">Results</TabsTrigger>
+              </TabsList>
 
           {/* Photography Guidelines Tab */}
           <TabsContent value="guidelines">
@@ -157,10 +172,12 @@ export const Analysis = () => {
                     Your photos have been processed successfully.
                   </p>
                 </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+          </>
+        )}
 
         {/* Information Section */}
         <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
