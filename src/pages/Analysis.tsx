@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { PhotoUploader } from "@/components/PhotoUploader";
-import { AnalysisResults } from "@/components/AnalysisResults";
+import { EvidenceBasedResults } from "@/components/EvidenceBasedResults";
 import { PhotoGuidelines } from "@/components/PhotoGuidelines";
 import { MedicalIntakeForm, MedicalIntakeData } from "@/components/MedicalIntakeForm";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Brain, Shield, Zap, FileText } from "lucide-react";
+import { Brain, Shield, Zap, AlertTriangle } from "lucide-react";
 
 export const Analysis = () => {
   const [uploadedPhotos, setUploadedPhotos] = useState<File[]>([]);
@@ -33,23 +33,31 @@ export const Analysis = () => {
     <div className="min-h-screen bg-background py-8">
       <div className="container mx-auto px-4 max-w-6xl">
         {/* Header Section */}
-        <div className="text-center mb-12">
+        <div className="text-center mb-8">
           <div className="flex justify-center mb-6">
-            <div className="medical-gradient p-4 rounded-full">
-              <Brain className="h-12 w-12 text-white" />
+            <div className="bg-primary/10 p-4 rounded-full">
+              <Brain className="h-12 w-12 text-primary" />
             </div>
           </div>
-          <h1 className="text-4xl lg:text-5xl font-bold mb-4">
-            Nemo AI - Precision CAD Detection
+          <h1 className="text-3xl lg:text-4xl font-bold mb-4">
+            NEMO-AI CAD Screening
           </h1>
-          <p className="text-xl text-muted-foreground mb-6 max-w-3xl mx-auto">
-            Ultra-high precision facial analysis for CAD detection using advanced deep learning algorithms 
-            with 95%+ sensitivity and 94%+ specificity from clinical research.
+          <p className="text-lg text-muted-foreground mb-4 max-w-3xl mx-auto">
+            Non-invasive, AI-based Stage-0 triage screening for coronary artery disease risk stratification.
           </p>
-          <Badge variant="outline" className="text-base px-4 py-2">
-            Published in BMJ Health & Care Informatics 2024
+          <Badge variant="outline" className="text-sm px-3 py-1">
+            Rule-Out Screening Tool • Not a Diagnostic
           </Badge>
         </div>
+        
+        {/* Critical Positioning Banner */}
+        <Alert className="mb-8 border-amber-300 bg-amber-50 dark:bg-amber-950/30">
+          <AlertTriangle className="h-4 w-4 text-amber-600" />
+          <AlertDescription className="text-amber-700 dark:text-amber-300 text-sm">
+            <strong>Important:</strong> This tool estimates pre-test probability and prioritizes individuals for further screening. 
+            It does not diagnose coronary artery disease. Target population: asymptomatic adults under 60.
+          </AlertDescription>
+        </Alert>
 
         {/* Medical Intake Form */}
         {showIntakeForm ? (
@@ -96,9 +104,10 @@ export const Analysis = () => {
 
               {/* Medical Analysis Results */}
               {showResults && (
-                <AnalysisResults 
+                <EvidenceBasedResults 
                   photos={uploadedPhotos}
                   isVisible={showResults}
+                  patientData={medicalData || undefined}
                 />
               )}
 
