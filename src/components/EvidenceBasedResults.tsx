@@ -487,7 +487,7 @@ export const EvidenceBasedResults = ({ photos, isVisible, patientData }: Evidenc
         <CardContent className="space-y-4">
           <div className={cn(
             "p-4 rounded-lg",
-            result.recommendation.action === 'priority_referral' 
+            result.recommendation.action === 'priority_assessment' 
               ? "bg-red-50 dark:bg-red-950/20" 
               : result.recommendation.action === 'confirmatory_screening'
               ? "bg-amber-50 dark:bg-amber-950/20"
