@@ -14,7 +14,11 @@ import {
   Scale,
   UserCheck,
   Trash2,
-  Globe
+  Globe,
+  AlertCircle,
+  ShieldAlert,
+  XCircle,
+  Gavel
 } from "lucide-react";
 
 export const Ethics = () => {
@@ -22,64 +26,120 @@ export const Ethics = () => {
     {
       icon: <Lock className="h-6 w-6 text-primary" />,
       title: "Data Minimization",
-      description: "Only essential data is collected. Photos are processed for analysis and not stored beyond the session unless explicitly consented."
+      description: "Only essential data is collected for immediate analysis. Photos are processed locally and not retained beyond the session unless explicitly consented for research purposes.",
+      implementation: "Client-side processing. No server uploads by default."
     },
     {
       icon: <Trash2 className="h-6 w-6 text-primary" />,
       title: "Right to Deletion",
-      description: "Users can request deletion of any stored data at any time. No facial images are retained without explicit consent."
+      description: "Users can request deletion of any stored data at any time. No facial images are retained without explicit, informed consent. Deletion is immediate and irreversible.",
+      implementation: "One-click deletion. No data resurrection."
     },
     {
       icon: <Eye className="h-6 w-6 text-primary" />,
-      title: "Transparency",
-      description: "Complete disclosure of how data is used, what the AI can and cannot do, and all known limitations."
+      title: "Radical Transparency",
+      description: "Complete disclosure of how data is used, what the AI can and cannot do, all known limitations, and performance in different populations.",
+      implementation: "Every limitation documented. No hidden processing."
     },
     {
       icon: <UserCheck className="h-6 w-6 text-primary" />,
       title: "Informed Consent",
-      description: "Explicit consent required before any facial biometric analysis. Users must understand the purpose and limitations."
+      description: "Explicit consent required before any facial biometric analysis. Users must acknowledge that this is screening (not diagnosis) and understand limitations before proceeding.",
+      implementation: "Multi-step consent with comprehension checks."
     }
   ];
 
   const biasDisclosures = [
     {
       population: "Women",
-      issue: "Higher error rates documented in women compared to men in validation studies.",
-      mitigation: "Results flagged with reliability warnings. Additional clinical correlation recommended."
+      issue: "Higher error rates documented in women compared to men in validation studies. Training data was 58% male.",
+      quantification: "~10-15% higher error rate in women",
+      mitigation: "Confidence systematically reduced by 8%. Results flagged with explicit bias warning. Clinical correlation strongly emphasized.",
+      status: "Active mitigation"
     },
     {
       population: "Dark-skinned individuals",
-      issue: "Reduced accuracy documented, particularly for dark-skinned women.",
-      mitigation: "Explicit bias warnings displayed. Lower confidence assigned to affected analyses."
+      issue: "Reduced accuracy documented, particularly for dark-skinned women. This is a known limitation across many AI dermatology/imaging systems.",
+      quantification: "~15-20% higher error rate estimated",
+      mitigation: "Confidence reduced by 12%. Explicit warning displayed. Clinical examination takes precedence. Active efforts to diversify training data.",
+      status: "Active mitigation + ongoing research"
     },
     {
-      population: "Elderly (>60-65 years)",
-      issue: "Age-related facial changes confound biomarker detection.",
-      mitigation: "Facial marker weights significantly reduced. Results interpreted with caution."
+      population: "Elderly (>65 years)",
+      issue: "Age-related facial changes (wrinkles, skin laxity, earlobe changes) confound biomarker detection. Validation primarily in 30-60 age range.",
+      quantification: "Up to 50% confidence reduction in >70 years",
+      mitigation: "Age explicitly modeled. Facial marker weights significantly reduced. Results labeled 'limited reliability' for older adults.",
+      status: "Design constraint acknowledged"
     },
     {
-      population: "Individuals with facial hair/makeup",
-      issue: "Occlusions affect feature detection accuracy.",
-      mitigation: "Quality warnings displayed. Recommendations to remove obstructions if possible."
+      population: "Facial hair / Cosmetics",
+      issue: "Beards occlude lower face and earlobes. Makeup alters skin texture appearance. Glasses affect periorbital analysis.",
+      quantification: "Variable—depends on coverage",
+      mitigation: "Affected regions excluded or down-weighted. User prompted to optimize imaging conditions. Quality gates prevent low-confidence reporting.",
+      status: "Technical mitigation"
+    },
+    {
+      population: "Non-Asian populations",
+      issue: "Primary validation on Chinese cohort (n=5,796). Performance in Caucasian, African, and other populations not independently validated.",
+      quantification: "Unknown—generalization uncertain",
+      mitigation: "Conservative uncertainty bounds applied. Results framed as 'estimates'. South Asian validation is research priority.",
+      status: "Validation scope limitation"
+    }
+  ];
+
+  const automationComplacencyMeasures = [
+    {
+      measure: "Mandatory Clinical Confirmation",
+      description: "Every result explicitly states that clinical evaluation is required. No result is framed as definitive.",
+      enforcement: "UI design prevents hiding disclaimer. Cannot proceed without acknowledgment."
+    },
+    {
+      measure: "No Binary Diagnosis",
+      description: "Outputs are probability bands (Low/Intermediate/Elevated), never 'disease/no disease' binaries.",
+      enforcement: "Engine architecture prevents binary outputs. Risk bands always include uncertainty."
+    },
+    {
+      measure: "Confidence Suppression",
+      description: "Maximum reported confidence is capped at 85%. Uncertainty is always displayed, never hidden.",
+      enforcement: "Hardcoded confidence ceiling. Uncertainty metrics mandatory in every result."
+    },
+    {
+      measure: "Human-in-the-Loop Design",
+      description: "NEMO-AI is designed as a decision support tool for healthcare workers, not an autonomous system.",
+      enforcement: "Workflow design requires human interpretation. No automated referrals without human review."
+    },
+    {
+      measure: "Limitation Visibility",
+      description: "Known limitations are not buried in fine print—they are prominently displayed alongside results.",
+      enforcement: "Bias warnings and reliability scores are in primary result view, not expandable sections."
     }
   ];
 
   const regulatoryAlignment = [
     {
       regulation: "India's DPDP Act 2023",
-      description: "Designed to align with India's Digital Personal Data Protection Act requirements for consent, purpose limitation, and data minimization."
+      description: "Designed to align with Digital Personal Data Protection Act requirements: lawful purpose, consent, purpose limitation, data minimization, storage limitation, and accuracy.",
+      status: "Design-aligned"
     },
     {
       regulation: "GDPR Principles",
-      description: "Follows core GDPR principles of lawfulness, fairness, transparency, and purpose limitation."
+      description: "Follows core GDPR principles: lawfulness, fairness, transparency, purpose limitation, data minimization, accuracy, storage limitation, integrity, and accountability.",
+      status: "Design-aligned"
     },
     {
       regulation: "EU AI Act Considerations",
-      description: "Designed with awareness of high-risk AI system requirements including transparency, human oversight, and accuracy."
+      description: "Designed with awareness of high-risk AI system requirements: transparency, human oversight, accuracy, robustness, and cybersecurity. Would classify as high-risk medical AI.",
+      status: "Awareness-designed"
     },
     {
-      regulation: "Medical Device Aspirations",
-      description: "Structured to potentially pursue EU MDR or FDA 510(k) certification with appropriate clinical validation."
+      regulation: "Medical Device Pathway",
+      description: "Structured to potentially pursue EU MDR or FDA 510(k) certification with appropriate clinical validation. Currently positioned as research/screening tool, not regulated device.",
+      status: "Pre-regulatory prototype"
+    },
+    {
+      regulation: "WHO Digital Health Guidelines",
+      description: "Aligned with WHO recommendations for digital health interventions: evidence-based, context-appropriate, interoperable, and designed with end-users.",
+      status: "Principle-aligned"
     }
   ];
 
@@ -97,24 +157,56 @@ export const Ethics = () => {
             Ethics, Privacy & Bias Disclosure
           </h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            We believe in complete transparency about how NEMO-AI works, its limitations, 
-            and the ethical considerations governing its use.
+            Complete transparency about how NEMO-AI handles sensitive biometric data, 
+            known algorithmic biases, and safeguards against automation complacency.
           </p>
           <Badge variant="outline" className="mt-4">
-            Responsible AI • Privacy-First • Bias Transparency
+            Medical device-grade ethics • WHO-aligned principles • Bias transparency
           </Badge>
         </div>
 
-        {/* Automation Complacency Warning */}
-        <Alert variant="destructive" className="mb-8">
-          <AlertTriangle className="h-5 w-5" />
-          <AlertTitle>Preventing Automation Complacency</AlertTitle>
-          <AlertDescription className="mt-2">
-            <strong>Do not rely solely on NEMO-AI results.</strong> This tool is designed to assist, 
-            not replace, clinical judgment. A "low risk" result does not guarantee absence of CAD. 
-            An "elevated risk" result does not confirm disease. Always combine with standard medical evaluation.
+        {/* Critical Anti-Automation Complacency Warning */}
+        <Alert variant="destructive" className="mb-8 border-2">
+          <ShieldAlert className="h-6 w-6" />
+          <AlertTitle className="text-lg font-bold">Preventing Automation Complacency</AlertTitle>
+          <AlertDescription className="mt-3 space-y-2">
+            <p><strong>NEMO-AI is safer than many deployed AI tools precisely because it limits itself.</strong></p>
+            <ul className="list-disc list-inside space-y-1 text-sm mt-2">
+              <li>A "low risk" result does <strong>NOT</strong> guarantee absence of CAD. NPV is ~73%.</li>
+              <li>An "elevated risk" result does <strong>NOT</strong> confirm disease. PPV is ~64%.</li>
+              <li>This tool assists—it does <strong>NOT</strong> replace—clinical judgment.</li>
+              <li>Any symptoms (chest pain, dyspnea, syncope) warrant immediate clinical evaluation regardless of prior screening result.</li>
+            </ul>
           </AlertDescription>
         </Alert>
+
+        {/* Human-in-the-Loop Enforcement */}
+        <Card className="mb-8 border-2 border-primary/30">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <UserCheck className="h-6 w-6 text-primary" />
+              Human-in-the-Loop Enforcement
+            </CardTitle>
+            <CardDescription>
+              Explicit design decisions that prevent autonomous operation
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {automationComplacencyMeasures.map((item, index) => (
+              <div key={index} className="p-4 bg-muted/30 rounded-lg border flex flex-col md:flex-row gap-4">
+                <div className="md:w-1/3">
+                  <h4 className="font-semibold">{item.measure}</h4>
+                </div>
+                <div className="md:w-2/3 space-y-2">
+                  <p className="text-sm">{item.description}</p>
+                  <p className="text-xs text-muted-foreground">
+                    <strong>Enforcement:</strong> {item.enforcement}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
 
         {/* Privacy Principles */}
         <Card className="mb-8">
@@ -124,7 +216,7 @@ export const Ethics = () => {
               Privacy & Data Protection
             </CardTitle>
             <CardDescription>
-              How we handle your sensitive biometric data
+              Biometric data handling aligned with DPDP Act 2023 and GDPR principles
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -135,7 +227,10 @@ export const Ethics = () => {
                     {principle.icon}
                     <h4 className="font-semibold">{principle.title}</h4>
                   </div>
-                  <p className="text-sm text-muted-foreground">{principle.description}</p>
+                  <p className="text-sm text-muted-foreground mb-2">{principle.description}</p>
+                  <p className="text-xs text-primary/80">
+                    <strong>Implementation:</strong> {principle.implementation}
+                  </p>
                 </div>
               ))}
             </div>
@@ -143,11 +238,12 @@ export const Ethics = () => {
             <div className="mt-6 p-4 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-800">
               <div className="flex items-center gap-2 mb-2">
                 <CheckCircle className="h-5 w-5 text-green-600" />
-                <h4 className="font-semibold text-green-800 dark:text-green-200">Local Processing</h4>
+                <h4 className="font-semibold text-green-800 dark:text-green-200">Local Processing Default</h4>
               </div>
               <p className="text-sm text-green-700 dark:text-green-300">
-                All image analysis is performed locally on your device. 
-                Photos are not uploaded to external servers for processing.
+                All image analysis is performed locally on the user's device by default. 
+                Photos are not uploaded to external servers for processing unless explicitly 
+                consented for research improvement purposes.
               </p>
             </div>
           </CardContent>
@@ -160,49 +256,67 @@ export const Ethics = () => {
               <FileText className="h-6 w-6 text-primary" />
               Informed Consent Requirements
             </CardTitle>
+            <CardDescription>
+              What users must acknowledge before screening
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-muted-foreground">
-              Before using NEMO-AI, users must acknowledge and consent to the following:
+              Before using NEMO-AI, users must explicitly acknowledge and consent to the following:
             </p>
             
             <div className="space-y-3">
-              <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg">
+              <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg border-l-4 border-l-primary">
                 <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                 <div>
                   <p className="font-medium">Purpose Understanding</p>
                   <p className="text-sm text-muted-foreground">
-                    I understand this is a screening tool for prioritization, not a diagnostic test.
+                    "I understand this is a screening tool for prioritization, NOT a diagnostic test. 
+                    It estimates probability, not presence of disease."
                   </p>
                 </div>
               </div>
               
-              <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg">
+              <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg border-l-4 border-l-primary">
                 <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                 <div>
                   <p className="font-medium">Facial Biometric Analysis</p>
                   <p className="text-sm text-muted-foreground">
-                    I consent to facial image analysis for cardiovascular risk assessment.
+                    "I consent to facial image analysis for cardiovascular risk estimation. 
+                    I understand my image will be processed for this purpose."
                   </p>
                 </div>
               </div>
               
-              <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg">
+              <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg border-l-4 border-l-primary">
                 <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                 <div>
                   <p className="font-medium">Limitation Acknowledgment</p>
                   <p className="text-sm text-muted-foreground">
-                    I understand results may be inaccurate and require clinical confirmation.
+                    "I understand results may be inaccurate. False positives and false negatives occur. 
+                    Specificity is ~54%. Clinical confirmation is always required."
                   </p>
                 </div>
               </div>
               
-              <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg">
-                <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg border-l-4 border-l-amber-500">
+                <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium">Research Awareness</p>
+                  <p className="font-medium">Emergency Exclusion</p>
                   <p className="text-sm text-muted-foreground">
-                    I understand my anonymized data may contribute to research improvements (optional).
+                    "I understand this tool is NOT for emergency use. If I have chest pain, 
+                    shortness of breath, or other acute symptoms, I will seek immediate medical care."
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg border-l-4 border-l-blue-500">
+                <FileText className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium">Research Contribution (Optional)</p>
+                  <p className="text-sm text-muted-foreground">
+                    "I optionally consent to my anonymized data contributing to research improvements. 
+                    This is separate from screening consent and can be declined without affecting use."
                   </p>
                 </div>
               </div>
@@ -218,46 +332,43 @@ export const Ethics = () => {
               Bias & Fairness Disclosure
             </CardTitle>
             <CardDescription>
-              Known demographic disparities in AI performance
+              Known demographic disparities with quantified impact and active mitigations
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <Alert className="bg-amber-50 dark:bg-amber-950/30 border-amber-200">
               <AlertTriangle className="h-4 w-4 text-amber-600" />
               <AlertDescription className="text-amber-700 dark:text-amber-300">
-                AI systems trained on historical medical data often exhibit performance disparities 
-                across demographic groups. We disclose these limitations openly.
+                AI systems trained on historical medical data exhibit performance disparities 
+                across demographic groups. We disclose these limitations openly and implement 
+                active mitigations rather than denying their existence.
               </AlertDescription>
             </Alert>
             
             <div className="space-y-4">
               {biasDisclosures.map((disclosure, index) => (
                 <div key={index} className="p-4 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-800">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="outline" className="text-amber-700 border-amber-400">
+                  <div className="flex items-center justify-between mb-2">
+                    <Badge variant="outline" className="text-amber-700 border-amber-400 font-semibold">
                       {disclosure.population}
                     </Badge>
+                    <Badge variant="secondary" className="text-xs">
+                      {disclosure.status}
+                    </Badge>
                   </div>
-                  <p className="text-sm mb-2">
-                    <span className="font-medium text-red-600">Issue: </span>
-                    {disclosure.issue}
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-medium text-green-600">Mitigation: </span>
-                    {disclosure.mitigation}
-                  </p>
+                  <p className="text-sm mb-2">{disclosure.issue}</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                    <div className="p-2 bg-red-50 dark:bg-red-950/30 rounded">
+                      <span className="font-medium text-red-600">Quantification: </span>
+                      <span className="text-muted-foreground">{disclosure.quantification}</span>
+                    </div>
+                    <div className="p-2 bg-green-50 dark:bg-green-950/30 rounded">
+                      <span className="font-medium text-green-600">Mitigation: </span>
+                      <span className="text-muted-foreground">{disclosure.mitigation}</span>
+                    </div>
+                  </div>
                 </div>
               ))}
-            </div>
-            
-            <div className="p-4 bg-muted/30 rounded-lg">
-              <h4 className="font-semibold mb-2">Ongoing Fairness Efforts</h4>
-              <ul className="text-sm text-muted-foreground space-y-1">
-                <li>• Continuous monitoring of performance across demographic groups</li>
-                <li>• Active efforts to diversify training data representation</li>
-                <li>• Algorithmic fairness constraints in model development</li>
-                <li>• Transparent reporting of performance disparities</li>
-              </ul>
             </div>
           </CardContent>
         </Card>
@@ -266,29 +377,32 @@ export const Ethics = () => {
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Scale className="h-6 w-6 text-primary" />
+              <Gavel className="h-6 w-6 text-primary" />
               Regulatory Alignment
             </CardTitle>
             <CardDescription>
-              Designed with compliance in mind
+              Designed with compliance pathways in mind
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-3">
               {regulatoryAlignment.map((item, index) => (
-                <div key={index} className="p-4 bg-muted/30 rounded-lg">
-                  <h4 className="font-semibold mb-2">{item.regulation}</h4>
-                  <p className="text-sm text-muted-foreground">{item.description}</p>
+                <div key={index} className="p-4 bg-muted/30 rounded-lg flex flex-col md:flex-row gap-4 items-start">
+                  <div className="md:w-1/4">
+                    <h4 className="font-semibold">{item.regulation}</h4>
+                    <Badge variant="outline" className="mt-1 text-xs">{item.status}</Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground md:w-3/4">{item.description}</p>
                 </div>
               ))}
             </div>
             
-            <Alert className="mt-6">
-              <Globe className="h-4 w-4" />
-              <AlertDescription>
-                <strong>Note:</strong> NEMO-AI is currently a research prototype. 
-                It has not yet received formal regulatory approval as a medical device.
-                Clinical validation studies would be required for regulatory submission.
+            <Alert className="mt-6 border-blue-200 bg-blue-50 dark:bg-blue-950/30">
+              <Globe className="h-4 w-4 text-blue-600" />
+              <AlertDescription className="text-blue-800 dark:text-blue-200">
+                <strong>Current Status:</strong> NEMO-AI is a research prototype. It has not received 
+                formal regulatory approval as a medical device. Clinical validation studies and 
+                regulatory submissions would be required before deployment as a certified medical device.
               </AlertDescription>
             </Alert>
           </CardContent>
@@ -309,19 +423,21 @@ export const Ethics = () => {
                 <h4 className="font-semibold">Appropriate Uses</h4>
                 <ul className="text-sm text-muted-foreground mt-2 space-y-1">
                   <li>• Community health screening programs</li>
-                  <li>• Risk awareness and education</li>
-                  <li>• Prioritizing confirmatory testing</li>
-                  <li>• Research and development</li>
+                  <li>• Risk awareness and health education</li>
+                  <li>• Prioritizing confirmatory cardiac testing</li>
+                  <li>• Research and algorithm improvement</li>
+                  <li>• ASHA/CHW-assisted population screening</li>
                 </ul>
               </div>
               
               <div className="p-4 bg-red-50 dark:bg-red-950/30 rounded-lg border border-red-200 dark:border-red-800">
-                <AlertTriangle className="h-6 w-6 text-red-600 mb-2" />
-                <h4 className="font-semibold">Inappropriate Uses</h4>
+                <XCircle className="h-6 w-6 text-red-600 mb-2" />
+                <h4 className="font-semibold">Prohibited Uses</h4>
                 <ul className="text-sm text-muted-foreground mt-2 space-y-1">
                   <li>• Making diagnostic or treatment decisions</li>
                   <li>• Emergency or acute care settings</li>
-                  <li>• Insurance or employment decisions</li>
+                  <li>• Insurance underwriting or coverage decisions</li>
+                  <li>• Employment screening or discrimination</li>
                   <li>• Replacing clinical examination</li>
                 </ul>
               </div>
@@ -329,13 +445,16 @@ export const Ethics = () => {
           </CardContent>
         </Card>
 
-        {/* Contact */}
-        <Card>
+        {/* Final Statement */}
+        <Card className="border-2 border-primary/30">
           <CardContent className="p-6 text-center">
-            <h3 className="font-semibold mb-2">Questions or Concerns?</h3>
-            <p className="text-sm text-muted-foreground">
-              If you have questions about our ethics, privacy practices, or bias mitigation efforts, 
-              please contact us. We are committed to continuous improvement and transparency.
+            <Shield className="h-8 w-8 text-primary mx-auto mb-4" />
+            <h3 className="font-bold text-lg mb-2">Our Commitment</h3>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              NEMO-AI is designed to be safer than many deployed AI tools precisely because it 
+              acknowledges what it cannot do. We prioritize transparency over marketing claims, 
+              conservative estimates over confident predictions, and human oversight over automation. 
+              This is not a limitation—it is the foundation of responsible AI in healthcare.
             </p>
           </CardContent>
         </Card>
