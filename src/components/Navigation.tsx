@@ -13,8 +13,9 @@ export const Navigation = ({ currentPage, onNavigate }: NavigationProps) => {
 
   const navItems = [
     { id: "overview", label: "Overview" },
-    { id: "analysis", label: "Analysis" },
-    { id: "research", label: "Research" },
+    { id: "analysis", label: "Screening" },
+    { id: "evidence", label: "Evidence" },
+    { id: "ethics", label: "Ethics" },
   ];
 
   return (

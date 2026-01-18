@@ -3,15 +3,16 @@ import { Navigation } from "@/components/Navigation";
 import { Overview } from "@/pages/Overview";
 import { Analysis } from "@/pages/Analysis";
 import { Research } from "@/pages/Research";
+import { Evidence } from "@/pages/Evidence";
+import { Ethics } from "@/pages/Ethics";
 
 const Index = () => {
   const [currentPage, setCurrentPage] = useState("overview");
 
-  // Handle URL hash changes for navigation
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.slice(1);
-      if (hash && ["overview", "analysis", "research"].includes(hash)) {
+      if (hash && ["overview", "analysis", "research", "evidence", "ethics"].includes(hash)) {
         setCurrentPage(hash);
       }
     };
@@ -35,6 +36,10 @@ const Index = () => {
         return <Analysis />;
       case "research":
         return <Research />;
+      case "evidence":
+        return <Evidence />;
+      case "ethics":
+        return <Ethics />;
       default:
         return <Overview onNavigate={handleNavigate} />;
     }
