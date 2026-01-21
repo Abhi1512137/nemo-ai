@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 interface OverviewProps {
-  onNavigate: (page: string) => void;
+  onNavigate?: (page: string) => void;
 }
 
 export const Overview = ({ onNavigate }: OverviewProps) => {
