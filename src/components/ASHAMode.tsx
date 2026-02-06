@@ -11,7 +11,7 @@
  * - Low-literacy UI with icons
  */
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -72,7 +72,7 @@ export function ASHAMode() {
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
 
   // Track online status
-  useState(() => {
+  useEffect(() => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
     window.addEventListener('online', handleOnline);
@@ -81,7 +81,7 @@ export function ASHAMode() {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  });
+  }, []);
 
   // Voice guidance
   const announceWithVoice = useCallback((text: string) => {
