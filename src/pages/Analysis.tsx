@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PhotoUploader } from "@/components/PhotoUploader";
-import { EvidenceBasedResults } from "@/components/EvidenceBasedResults";
+import { MaximumStrengthResults } from "@/components/MaximumStrengthResults";
 import { PhotoGuidelines } from "@/components/PhotoGuidelines";
 import { MedicalIntakeForm, MedicalIntakeData } from "@/components/MedicalIntakeForm";
 import { Card, CardContent } from "@/components/ui/card";
@@ -104,7 +104,7 @@ export const Analysis = () => {
 
               {/* Medical Analysis Results */}
               {showResults && (
-                <EvidenceBasedResults 
+                <MaximumStrengthResults 
                   photos={uploadedPhotos}
                   isVisible={showResults}
                   patientData={medicalData || undefined}
