@@ -2,12 +2,11 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Heart, Menu, Camera, Users, BookOpen, FlaskConical, Scale, FileText, Home } from "lucide-react";
+import { Heart, Menu, Camera, BookOpen, FlaskConical, Scale, FileText, Home } from "lucide-react";
 
 const navItems = [
   { path: "/", label: "Home", icon: Home },
   { path: "/analysis", label: "Screening", icon: Camera },
-  { path: "/asha", label: "ASHA Mode", icon: Users },
   { path: "/overview", label: "Overview", icon: BookOpen },
   { path: "/research", label: "Research", icon: FlaskConical },
   { path: "/evidence", label: "Evidence", icon: FileText },
