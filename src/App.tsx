@@ -16,10 +16,6 @@ import { Evidence } from "./pages/Evidence";
 import { Ethics } from "./pages/Ethics";
 import NotFound from "./pages/NotFound";
 
-// Feature Components
-import { ASHAMode } from "@/components/ASHAMode";
-import { GuidedPhotoCapture } from "@/components/GuidedPhotoCapture";
-
 const queryClient = new QueryClient();
 
 const App = () => {
@@ -38,8 +34,6 @@ const App = () => {
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/analysis" element={<Analysis />} />
-            <Route path="/asha" element={<ASHAMode />} />
-            <Route path="/guided-capture" element={<GuidedPhotoCapture onPhotosComplete={(photos) => console.log('Captured:', photos)} />} />
             <Route path="/overview" element={<Overview />} />
             <Route path="/research" element={<Research />} />
             <Route path="/evidence" element={<Evidence />} />
