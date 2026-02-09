@@ -122,9 +122,19 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
       }
-    } catch (error) {
-      console.error('Camera error:', error);
-      setCameraError(t('common.help'));
+    } catch (error: unknown) {
+      const err = error as Error;
+      console.error('Camera error:', err);
+      const isNotFound = err.name === 'NotFoundError' || err.name === 'DeviceNotFoundError';
+      const isNotAllowed = err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError';
+      
+      if (isNotFound) {
+        setCameraError(t('analysis.frontalView') + ' — ' + 'No camera detected. Please use file upload to take photos with your device camera.');
+      } else if (isNotAllowed) {
+        setCameraError('Camera permission denied. Please allow camera access in your browser settings, or use file upload.');
+      } else {
+        setCameraError('Camera unavailable. Use the upload button below — it will open your device camera.');
+      }
       setMode('upload');
     }
   }, [t]);
@@ -389,33 +399,71 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
                 </div>
               </>
             ) : mode === 'camera' && cameraError ? (
-              <div className="flex flex-col items-center justify-center h-full text-white">
+              <div className="flex flex-col items-center justify-center h-full text-white p-6">
                 <Camera className="h-12 w-12 mb-4 opacity-50" />
-                <p className="text-sm">{cameraError}</p>
+                <p className="text-sm text-center mb-4">{cameraError}</p>
                 <Button
                   variant="secondary"
-                  size="sm"
-                  className="mt-4"
-                  onClick={() => setMode('upload')}
-                >
-                  {t('analysis.uploadFile')}
-                </Button>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
-                <Upload className="h-12 w-12 mb-4" />
-                <p className="text-sm mb-4">{t(currentAngle.angleGuideKey)}</p>
-                <Button
+                  size="lg"
                   onClick={() => fileInputRef.current?.click()}
                 >
-                  <Upload className="h-4 w-4 mr-2" />
-                  {t('analysis.uploadPhoto')}
+                  <Camera className="h-5 w-5 mr-2" />
+                  {t('analysis.capturePhoto')} / {t('analysis.uploadPhoto')}
                 </Button>
                 <input
                   ref={fileInputRef}
                   type="file"
                   accept="image/*"
                   capture="user"
+                  className="hidden"
+                  onChange={handleFileUpload}
+                />
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-full text-muted-foreground p-6">
+                <Upload className="h-12 w-12 mb-4" />
+                <p className="text-sm mb-2 font-medium">{t(currentAngle.labelKey)}</p>
+                <p className="text-xs mb-4 text-center">{t(currentAngle.angleGuideKey)}</p>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => {
+                      // Create a camera-specific input
+                      const input = document.createElement('input');
+                      input.type = 'file';
+                      input.accept = 'image/*';
+                      input.capture = 'user';
+                      input.onchange = (e) => {
+                        const file = (e.target as HTMLInputElement).files?.[0];
+                        if (file) {
+                          const preview = URL.createObjectURL(file);
+                          setCapturedPhotos(prev => {
+                            const filtered = prev.filter(p => p.angle !== currentAngle.id);
+                            return [...filtered, { angle: currentAngle.id, file, preview }];
+                          });
+                          toast.success(t('analysis.capturePhoto') + ' ✓');
+                          if (currentAngleIndex < ANGLE_CONFIGS.length - 1) {
+                            setTimeout(() => setCurrentAngleIndex(prev => prev + 1), 500);
+                          }
+                        }
+                      };
+                      input.click();
+                    }}
+                  >
+                    <Camera className="h-4 w-4 mr-2" />
+                    {t('analysis.capturePhoto')}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <Upload className="h-4 w-4 mr-2" />
+                    {t('analysis.uploadPhoto')}
+                  </Button>
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
                   className="hidden"
                   onChange={handleFileUpload}
                 />

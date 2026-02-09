@@ -706,11 +706,28 @@ export function useMultiLanguage() {
   const [isListening, setIsListening] = useState(false);
   const [speechSynthesis, setSpeechSynthesis] = useState<SpeechSynthesis | null>(null);
   const [recognition, setRecognition] = useState<SpeechRecognition | null>(null);
+  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
 
-  // Initialize speech APIs
+  // Initialize speech APIs and preload voices
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      setSpeechSynthesis(window.speechSynthesis);
+      const synth = window.speechSynthesis;
+      setSpeechSynthesis(synth);
+      
+      // Voices load asynchronously — must listen for voiceschanged
+      const loadVoices = () => {
+        const voices = synth.getVoices();
+        if (voices.length > 0) {
+          setAvailableVoices(voices);
+          console.log(`[NEMO-AI TTS] Loaded ${voices.length} voices. Indian voices:`,
+            voices.filter(v => v.lang.includes('IN') || v.lang.includes('hi') || v.lang.includes('bn') || v.lang.includes('te') || v.lang.includes('ta') || v.lang.includes('mr') || v.lang.includes('kn') || v.lang.includes('ml') || v.lang.includes('gu')).map(v => `${v.name} (${v.lang})`));
+        }
+      };
+      
+      // Load immediately (works in Firefox)
+      loadVoices();
+      // Listen for async load (works in Chrome/Edge)
+      synth.addEventListener('voiceschanged', loadVoices);
       
       const windowWithSpeech = window as unknown as { 
         SpeechRecognition?: new () => SpeechRecognition; 
@@ -724,6 +741,10 @@ export function useMultiLanguage() {
         recog.interimResults = false;
         setRecognition(recog);
       }
+
+      return () => {
+        synth.removeEventListener('voiceschanged', loadVoices);
+      };
     }
   }, []);
 
@@ -737,7 +758,7 @@ export function useMultiLanguage() {
     return SUPPORTED_LANGUAGES.find(l => l.code === currentLanguage) || SUPPORTED_LANGUAGES[0];
   }, [currentLanguage]);
 
-  // Text-to-speech in the selected language
+  // Text-to-speech in the selected language with robust voice matching
   const speak = useCallback((text: string, options?: { rate?: number; pitch?: number }) => {
     if (!speechSynthesis) return;
     
@@ -746,23 +767,54 @@ export function useMultiLanguage() {
     
     const utterance = new SpeechSynthesisUtterance(text);
     const langInfo = SUPPORTED_LANGUAGES.find(l => l.code === currentLanguage);
-    utterance.lang = langInfo?.voiceCode || 'en-IN';
+    const voiceCode = langInfo?.voiceCode || 'en-IN';
+    const langPrefix = voiceCode.split('-')[0]; // e.g. 'hi', 'bn', 'te'
+    
+    utterance.lang = voiceCode;
     utterance.rate = options?.rate ?? 0.9;
     utterance.pitch = options?.pitch ?? 1;
     
-    // Try to find a voice for the current language
-    const voices = speechSynthesis.getVoices();
-    const matchingVoice = voices.find(v => v.lang.startsWith(langInfo?.voiceCode?.split('-')[0] || 'en'));
+    // Multi-strategy voice matching using preloaded voices
+    const voices = availableVoices.length > 0 ? availableVoices : speechSynthesis.getVoices();
+    
+    // Strategy 1: Exact match (e.g. 'hi-IN')
+    let matchingVoice = voices.find(v => v.lang === voiceCode);
+    
+    // Strategy 2: Language prefix match (e.g. 'hi')
+    if (!matchingVoice) {
+      matchingVoice = voices.find(v => v.lang.startsWith(langPrefix + '-') || v.lang === langPrefix);
+    }
+    
+    // Strategy 3: Partial match in voice name (some voices have language name in name field)
+    if (!matchingVoice && langInfo) {
+      matchingVoice = voices.find(v => 
+        v.name.toLowerCase().includes(langInfo.name.toLowerCase())
+      );
+    }
+    
+    // Strategy 4: For Indian languages, try Google voices specifically
+    if (!matchingVoice) {
+      matchingVoice = voices.find(v => 
+        v.name.toLowerCase().includes('google') && v.lang.startsWith(langPrefix)
+      );
+    }
+    
     if (matchingVoice) {
       utterance.voice = matchingVoice;
+      console.log(`[NEMO-AI TTS] Using voice: ${matchingVoice.name} (${matchingVoice.lang}) for language: ${langInfo?.name}`);
+    } else {
+      console.warn(`[NEMO-AI TTS] No voice found for ${langInfo?.name} (${voiceCode}). Using browser default with lang=${voiceCode}. Available: ${voices.length} voices.`);
     }
     
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
+    utterance.onerror = (e) => {
+      console.warn('[NEMO-AI TTS] Speech error:', e);
+      setIsSpeaking(false);
+    };
     
     speechSynthesis.speak(utterance);
-  }, [speechSynthesis, currentLanguage]);
+  }, [speechSynthesis, currentLanguage, availableVoices]);
 
   // Stop speaking
   const stopSpeaking = useCallback(() => {
