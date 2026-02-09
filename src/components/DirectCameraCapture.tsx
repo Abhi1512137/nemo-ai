@@ -119,9 +119,8 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
         }
       });
       setStream(mediaStream);
-      if (videoRef.current) {
-        videoRef.current.srcObject = mediaStream;
-      }
+      // Don't set srcObject here — the video element may not exist yet.
+      // A separate useEffect handles it when both stream and ref are ready.
     } catch (error: unknown) {
       const err = error as Error;
       console.error('Camera error:', err);
@@ -129,21 +128,28 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
       const isNotAllowed = err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError';
       
       if (isNotFound) {
-        setCameraError(t('analysis.frontalView') + ' — ' + 'No camera detected. Please use file upload to take photos with your device camera.');
+        setCameraError('No camera detected. Use the buttons below to take photos with your device camera or upload from gallery.');
       } else if (isNotAllowed) {
-        setCameraError('Camera permission denied. Please allow camera access in your browser settings, or use file upload.');
+        setCameraError('Camera permission denied. Please allow camera access in browser settings, or use file upload.');
       } else {
         setCameraError('Camera unavailable. Use the upload button below — it will open your device camera.');
       }
       setMode('upload');
     }
-  }, [t]);
+  }, []);
 
   // Stop camera
   const stopCamera = useCallback(() => {
     if (stream) {
       stream.getTracks().forEach(track => track.stop());
       setStream(null);
+    }
+  }, [stream]);
+
+  // Attach stream to video element when both are ready (fixes the black screen bug)
+  useEffect(() => {
+    if (stream && videoRef.current) {
+      videoRef.current.srcObject = stream;
     }
   }, [stream]);
 
@@ -155,13 +161,17 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
     return () => stopCamera();
   }, [mode]);
 
-  // Voice guidance when angle changes
+  // Voice guidance when angle changes — with delay to let voices load
   useEffect(() => {
     if (voiceEnabled && currentAngle) {
-      const text = t(currentAngle.voiceKey);
-      speak(text);
+      // Small delay to avoid TTS race conditions and let voices load
+      const timer = setTimeout(() => {
+        const text = t(currentAngle.voiceKey);
+        speak(text);
+      }, 300);
+      return () => clearTimeout(timer);
     }
-  }, [currentAngleIndex, voiceEnabled, t, speak]);
+  }, [currentAngleIndex, voiceEnabled]);
 
   // Capture photo from camera
   const capturePhoto = useCallback(async () => {

@@ -765,55 +765,63 @@ export function useMultiLanguage() {
     // Cancel any ongoing speech
     speechSynthesis.cancel();
     
-    const utterance = new SpeechSynthesisUtterance(text);
-    const langInfo = SUPPORTED_LANGUAGES.find(l => l.code === currentLanguage);
-    const voiceCode = langInfo?.voiceCode || 'en-IN';
-    const langPrefix = voiceCode.split('-')[0]; // e.g. 'hi', 'bn', 'te'
-    
-    utterance.lang = voiceCode;
-    utterance.rate = options?.rate ?? 0.9;
-    utterance.pitch = options?.pitch ?? 1;
-    
-    // Multi-strategy voice matching using preloaded voices
-    const voices = availableVoices.length > 0 ? availableVoices : speechSynthesis.getVoices();
-    
-    // Strategy 1: Exact match (e.g. 'hi-IN')
-    let matchingVoice = voices.find(v => v.lang === voiceCode);
-    
-    // Strategy 2: Language prefix match (e.g. 'hi')
-    if (!matchingVoice) {
-      matchingVoice = voices.find(v => v.lang.startsWith(langPrefix + '-') || v.lang === langPrefix);
-    }
-    
-    // Strategy 3: Partial match in voice name (some voices have language name in name field)
-    if (!matchingVoice && langInfo) {
-      matchingVoice = voices.find(v => 
-        v.name.toLowerCase().includes(langInfo.name.toLowerCase())
-      );
-    }
-    
-    // Strategy 4: For Indian languages, try Google voices specifically
-    if (!matchingVoice) {
-      matchingVoice = voices.find(v => 
-        v.name.toLowerCase().includes('google') && v.lang.startsWith(langPrefix)
-      );
-    }
-    
-    if (matchingVoice) {
-      utterance.voice = matchingVoice;
-      console.log(`[NEMO-AI TTS] Using voice: ${matchingVoice.name} (${matchingVoice.lang}) for language: ${langInfo?.name}`);
-    } else {
-      console.warn(`[NEMO-AI TTS] No voice found for ${langInfo?.name} (${voiceCode}). Using browser default with lang=${voiceCode}. Available: ${voices.length} voices.`);
-    }
-    
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = (e) => {
-      console.warn('[NEMO-AI TTS] Speech error:', e);
-      setIsSpeaking(false);
-    };
-    
-    speechSynthesis.speak(utterance);
+    // Delay speak slightly after cancel to avoid Chrome race condition
+    // where cancel() fires onerror on the new utterance
+    setTimeout(() => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      const langInfo = SUPPORTED_LANGUAGES.find(l => l.code === currentLanguage);
+      const voiceCode = langInfo?.voiceCode || 'en-IN';
+      const langPrefix = voiceCode.split('-')[0]; // e.g. 'hi', 'bn', 'te'
+      
+      utterance.lang = voiceCode;
+      utterance.rate = options?.rate ?? 0.9;
+      utterance.pitch = options?.pitch ?? 1;
+      
+      // Multi-strategy voice matching using preloaded voices
+      const voices = availableVoices.length > 0 ? availableVoices : speechSynthesis.getVoices();
+      
+      // Strategy 1: Exact match (e.g. 'hi-IN')
+      let matchingVoice = voices.find(v => v.lang === voiceCode);
+      
+      // Strategy 2: Language prefix match (e.g. 'hi')
+      if (!matchingVoice) {
+        matchingVoice = voices.find(v => v.lang.startsWith(langPrefix + '-') || v.lang === langPrefix);
+      }
+      
+      // Strategy 3: Partial match in voice name (some voices have language name in name field)
+      if (!matchingVoice && langInfo) {
+        matchingVoice = voices.find(v => 
+          v.name.toLowerCase().includes(langInfo.name.toLowerCase())
+        );
+      }
+      
+      // Strategy 4: For Indian languages, try Google voices specifically
+      if (!matchingVoice) {
+        matchingVoice = voices.find(v => 
+          v.name.toLowerCase().includes('google') && v.lang.startsWith(langPrefix)
+        );
+      }
+      
+      if (matchingVoice) {
+        utterance.voice = matchingVoice;
+        console.log(`[NEMO-AI TTS] Using voice: ${matchingVoice.name} (${matchingVoice.lang}) for language: ${langInfo?.name}`);
+      } else {
+        console.warn(`[NEMO-AI TTS] No voice found for ${langInfo?.name} (${voiceCode}). Available: ${voices.length} voices. Setting lang=${voiceCode} — browser will use its default.`);
+      }
+      
+      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onend = () => setIsSpeaking(false);
+      utterance.onerror = (e) => {
+        // Ignore 'interrupted' errors (caused by cancel before new speech)
+        const errorEvent = e as SpeechSynthesisErrorEvent;
+        if (errorEvent.error !== 'interrupted' && errorEvent.error !== 'canceled') {
+          console.warn('[NEMO-AI TTS] Speech error:', errorEvent.error);
+        }
+        setIsSpeaking(false);
+      };
+      
+      speechSynthesis.speak(utterance);
+    }, 100);
   }, [speechSynthesis, currentLanguage, availableVoices]);
 
   // Stop speaking
