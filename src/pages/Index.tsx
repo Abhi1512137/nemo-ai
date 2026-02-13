@@ -54,9 +54,9 @@ const Index = () => {
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="text-lg px-8">
-                <Link to="/asha">
-                  <Users className="mr-2 h-5 w-5" />
-                  ASHA Worker Mode
+                <Link to="/overview">
+                  <FileText className="mr-2 h-5 w-5" />
+                  Learn More
                 </Link>
               </Button>
             </div>
@@ -297,7 +297,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* ASHA Mode Section */}
+      {/* Community Screening Section */}
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
@@ -307,12 +307,12 @@ const Index = () => {
             </Badge>
             
             <h2 className="text-3xl lg:text-4xl font-bold mb-6">
-              Built for ASHA Workers
+              Built for Community Health Workers
             </h2>
             
             <p className="text-lg text-muted-foreground mb-8">
-              One-tap batch screening mode designed for community health campaigns. 
-              Screen 30+ patients per hour with automatic referral slip generation.
+              Multi-language voice-guided screening designed for community health campaigns.
+              Works offline on low-end devices with real-time quality feedback.
             </p>
             
             <div className="grid md:grid-cols-3 gap-8 mb-12">
@@ -327,11 +327,11 @@ const Index = () => {
               </div>
               <div className="text-center">
                 <div className="w-16 h-16 mx-auto bg-primary/10 rounded-full flex items-center justify-center mb-4">
-                  <FileText className="h-8 w-8 text-primary" />
+                  <Languages className="h-8 w-8 text-primary" />
                 </div>
-                <h3 className="font-semibold mb-2">Referral QR Codes</h3>
+                <h3 className="font-semibold mb-2">Voice Guidance</h3>
                 <p className="text-sm text-muted-foreground">
-                  Auto-generate printable referral slips
+                  TTS in 11 Indian languages for assisted screening
                 </p>
               </div>
               <div className="text-center">
@@ -340,14 +340,14 @@ const Index = () => {
                 </div>
                 <h3 className="font-semibold mb-2">Privacy First</h3>
                 <p className="text-sm text-muted-foreground">
-                  AES-256 encrypted local storage
+                  On-device processing, no data leaves the phone
                 </p>
               </div>
             </div>
             
             <Button asChild size="lg">
-              <Link to="/asha">
-                Enter ASHA Mode
+              <Link to="/analysis">
+                Start Screening
               </Link>
             </Button>
           </div>
