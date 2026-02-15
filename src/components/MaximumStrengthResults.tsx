@@ -1,14 +1,16 @@
 /**
- * NEMO-AI Screening Results Display v5.0
+ * NEMO-AI Screening Results Display v6.0
  * 
- * Physiology-grounded, conservative screening output.
+ * PVSI-grounded, conservative screening output.
  * 
- * KEY v5.0 LANGUAGE DISCIPLINE:
+ * KEY v6.0 LANGUAGE DISCIPLINE:
  * - "Screening signal" not "risk score"
  * - "Pre-test probability estimate" not "diagnosis"
- * - "Physiological indicators" not "disease markers"
- * - Signal Reliability Index shown prominently
- * - Uncertainty is surfaced, not hidden
+ * - "Physiological vascular stability" not "disease markers"
+ * - PVSI shown prominently as intermediate index
+ * - Signal Quality Gate shown when failed
+ * - "Low confidence — repeat capture recommended" banner
+ * - Confidence capped at 78%
  */
 
 import { useState, useEffect } from 'react';
@@ -19,30 +21,14 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  Heart,
-  Activity,
-  AlertTriangle,
-  CheckCircle,
-  AlertCircle,
-  TrendingUp,
-  Target,
-  Microscope,
-  BarChart3,
-  Eye,
-  Shield,
-  ChevronDown,
-  ChevronUp,
-  Lightbulb,
-  XCircle,
-  Info,
-  Signal
+  Heart, Activity, AlertTriangle, CheckCircle, AlertCircle,
+  TrendingUp, Target, Microscope, BarChart3, Eye, Shield,
+  ChevronDown, ChevronUp, Lightbulb, XCircle, Info, Signal,
+  RefreshCw, Waves,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
-  MaximumStrengthCADEngine,
-  MaximumStrengthResult,
-  PatientContext,
-  RiskBand,
+  MaximumStrengthCADEngine, MaximumStrengthResult, PatientContext, RiskBand,
 } from '@/utils/maximumStrengthCADEngine';
 import { MedicalIntakeData } from '@/components/MedicalIntakeForm';
 
@@ -70,13 +56,12 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
       const context: PatientContext = {
         age: patientData?.age || 45,
         gender: patientData?.gender || 'male',
-        hasBeard: false,
-        wearsMakeup: false,
+        hasBeard: false, wearsMakeup: false,
         wearsGlasses: patientData?.wearsGlasses || false,
         smokingStatus: patientData?.smoking === 'yes' ? 'current' : patientData?.smoking === 'occasionally' ? 'former' : 'never',
         hypertension: patientData?.highBloodPressure === 'yes',
         diabetesStatus: patientData?.diabetes === 'yes' ? 'type2' : patientData?.diabetes === 'not_sure' ? 'prediabetes' : 'none',
-        familyHistoryCAD: patientData?.familyHistory === 'yes'
+        familyHistoryCAD: patientData?.familyHistory === 'yes',
       };
       const analysisResult = await engine.performMaximumAnalysis(photos, context);
       setResult(analysisResult);
@@ -98,28 +83,17 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
 
   const getRiskStyles = (band: RiskBand) => {
     switch (band) {
-      case 'very_low':
-        return { bg: 'bg-emerald-50 dark:bg-emerald-950/30', border: 'border-emerald-200 dark:border-emerald-800', text: 'text-emerald-700 dark:text-emerald-300', icon: <CheckCircle className="h-6 w-6" />, label: 'VERY LOW', sublabel: 'Pre-test probability <15%' };
-      case 'low':
-        return { bg: 'bg-green-50 dark:bg-green-950/30', border: 'border-green-200 dark:border-green-800', text: 'text-green-700 dark:text-green-300', icon: <CheckCircle className="h-6 w-6" />, label: 'LOW', sublabel: 'Pre-test probability 15-24%' };
-      case 'intermediate':
-        return { bg: 'bg-amber-50 dark:bg-amber-950/30', border: 'border-amber-200 dark:border-amber-800', text: 'text-amber-700 dark:text-amber-300', icon: <AlertTriangle className="h-6 w-6" />, label: 'INTERMEDIATE', sublabel: 'Pre-test probability 25-44%' };
-      case 'elevated':
-        return { bg: 'bg-orange-50 dark:bg-orange-950/30', border: 'border-orange-200 dark:border-orange-800', text: 'text-orange-700 dark:text-orange-300', icon: <AlertCircle className="h-6 w-6" />, label: 'ELEVATED', sublabel: 'Pre-test probability 45-59%' };
-      case 'high':
-        return { bg: 'bg-red-50 dark:bg-red-950/30', border: 'border-red-200 dark:border-red-800', text: 'text-red-700 dark:text-red-300', icon: <XCircle className="h-6 w-6" />, label: 'HIGH', sublabel: 'Pre-test probability ≥60%' };
+      case 'very_low': return { bg: 'bg-emerald-50 dark:bg-emerald-950/30', border: 'border-emerald-200 dark:border-emerald-800', text: 'text-emerald-700 dark:text-emerald-300', icon: <CheckCircle className="h-6 w-6" />, label: 'VERY LOW', sublabel: 'Pre-test probability <15%' };
+      case 'low': return { bg: 'bg-green-50 dark:bg-green-950/30', border: 'border-green-200 dark:border-green-800', text: 'text-green-700 dark:text-green-300', icon: <CheckCircle className="h-6 w-6" />, label: 'LOW', sublabel: 'Pre-test probability 15-24%' };
+      case 'intermediate': return { bg: 'bg-amber-50 dark:bg-amber-950/30', border: 'border-amber-200 dark:border-amber-800', text: 'text-amber-700 dark:text-amber-300', icon: <AlertTriangle className="h-6 w-6" />, label: 'INTERMEDIATE', sublabel: 'Pre-test probability 25-44%' };
+      case 'elevated': return { bg: 'bg-orange-50 dark:bg-orange-950/30', border: 'border-orange-200 dark:border-orange-800', text: 'text-orange-700 dark:text-orange-300', icon: <AlertCircle className="h-6 w-6" />, label: 'ELEVATED', sublabel: 'Pre-test probability 45-59%' };
+      case 'high': return { bg: 'bg-red-50 dark:bg-red-950/30', border: 'border-red-200 dark:border-red-800', text: 'text-red-700 dark:text-red-300', icon: <XCircle className="h-6 w-6" />, label: 'HIGH', sublabel: 'Pre-test probability ≥60%' };
     }
   };
 
-  const getVesselColor = (probability: number) => {
-    if (probability > 0.55) return 'text-red-600 bg-red-100 dark:bg-red-900/30';
-    if (probability > 0.30) return 'text-amber-600 bg-amber-100 dark:bg-amber-900/30';
-    return 'text-green-600 bg-green-100 dark:bg-green-900/30';
-  };
-
   const getSRIColor = (score: number) => {
-    if (score >= 0.65) return 'text-emerald-600';
-    if (score >= 0.40) return 'text-amber-600';
+    if (score >= 0.60) return 'text-emerald-600';
+    if (score >= 0.38) return 'text-amber-600';
     return 'text-red-600';
   };
 
@@ -131,13 +105,13 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
         <CardContent className="p-8 text-center">
           <Activity className="h-12 w-12 text-primary mx-auto mb-4 animate-pulse" />
           <h3 className="text-2xl font-bold mb-2">Physiological Signal Analysis</h3>
-          <p className="text-muted-foreground mb-6">Processing with v5.0 engine...</p>
+          <p className="text-muted-foreground mb-6">Processing with PVSI engine v6.0...</p>
           <div className="max-w-md mx-auto space-y-2 text-sm">
-            <div className="flex justify-between"><span>Image Signal Extraction</span><span className="text-primary">✓</span></div>
-            <div className="flex justify-between"><span>Biomarker Pattern Detection</span><span className="animate-pulse">Processing...</span></div>
-            <div className="flex justify-between text-muted-foreground"><span>Signal Reliability Assessment</span><span>Pending</span></div>
+            <div className="flex justify-between"><span>Multi-Region Signal Extraction</span><span className="text-primary">✓</span></div>
+            <div className="flex justify-between"><span>Signal Quality Gate Assessment</span><span className="animate-pulse">Processing...</span></div>
+            <div className="flex justify-between text-muted-foreground"><span>PVSI Computation</span><span>Pending</span></div>
             <div className="flex justify-between text-muted-foreground"><span>Cross-Region Consistency Check</span><span>Pending</span></div>
-            <div className="flex justify-between text-muted-foreground"><span>Conservative Calibration</span><span>Pending</span></div>
+            <div className="flex justify-between text-muted-foreground"><span>Isotonic Calibration</span><span>Pending</span></div>
           </div>
         </CardContent>
       </Card>
@@ -153,21 +127,74 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
         <Shield className="h-5 w-5 text-orange-600" />
         <AlertTitle className="text-orange-800 dark:text-orange-200 font-bold">Stage-0 Screening — Not a Diagnosis</AlertTitle>
         <AlertDescription className="text-orange-700 dark:text-orange-300 text-sm mt-1">
-          This tool estimates pre-test probability using facial physiological signals. Expected false positives: ~46%. Expected false negatives: ~20%. 
+          This tool estimates pre-test probability using facial physiological vascular stability signals. Expected false positives: ~46%. Expected false negatives: ~20%. 
           Clinical confirmation is always required. This is a screening aid, not a diagnostic instrument.
         </AlertDescription>
       </Alert>
 
-      {/* Signal Reliability Banner */}
-      {result.signalReliability.suppressionReason && (
-        <Alert className="border-2 border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-950/30">
-          <Signal className="h-5 w-5 text-red-600" />
-          <AlertTitle className="text-red-800 dark:text-red-200 font-bold">Signal Quality Notice</AlertTitle>
+      {/* v6.0: Rescan Recommendation Banner */}
+      {result.signalReliability.recommendRescan && (
+        <Alert className="border-2 border-red-400 dark:border-red-700 bg-red-50 dark:bg-red-950/30">
+          <RefreshCw className="h-5 w-5 text-red-600" />
+          <AlertTitle className="text-red-800 dark:text-red-200 font-bold">Low Confidence — Repeat Capture Recommended</AlertTitle>
           <AlertDescription className="text-red-700 dark:text-red-300 text-sm mt-1">
+            {result.signalReliability.suppressionReason || 'Signal quality is insufficient for a reliable screening result. Please retake photos in better lighting with a steady hold.'}
+            <span className="block mt-1 font-medium">The system prefers honest uncertainty over false precision.</span>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* v6.0: Quality Gate Warning (non-rescan cases) */}
+      {!result.signalReliability.recommendRescan && result.signalReliability.suppressionReason && (
+        <Alert className="border-2 border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30">
+          <Signal className="h-5 w-5 text-amber-600" />
+          <AlertTitle className="text-amber-800 dark:text-amber-200 font-bold">Signal Quality Notice</AlertTitle>
+          <AlertDescription className="text-amber-700 dark:text-amber-300 text-sm mt-1">
             {result.signalReliability.suppressionReason}
           </AlertDescription>
         </Alert>
       )}
+
+      {/* PVSI Card (v6.0 — the intermediate physiological index) */}
+      <Card className="border-2 border-primary/20">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Waves className="h-5 w-5 text-primary" />
+            Physiological Vascular Stability Index (PVSI)
+          </CardTitle>
+          <CardDescription>Composite index derived from temporal perfusion signals, cross-region agreement, and signal consistency. Risk is derived from this index, not directly predicted.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-4">
+            <div className="text-center">
+              <div className={cn("text-4xl font-bold", getSRIColor(result.pvsi.overall))}>
+                {Math.round(result.pvsi.overall * 100)}
+              </div>
+              <div className="text-xs text-muted-foreground">PVSI Score</div>
+            </div>
+            <div className="flex-1">
+              <Progress value={result.pvsi.overall * 100} className="h-3 mb-2" />
+              <p className="text-sm text-muted-foreground">{result.pvsi.interpretation}</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 md:grid-cols-6 gap-2 text-xs">
+            {[
+              { label: 'Perfusion', value: result.pvsi.perfusionStability, weight: '25%' },
+              { label: 'Temporal', value: result.pvsi.temporalCoherence, weight: '15%' },
+              { label: 'Region Agree.', value: result.pvsi.crossRegionAgreement, weight: '20%' },
+              { label: 'Inter-Frame', value: result.pvsi.interFrameVariability, weight: '15%' },
+              { label: 'SNR', value: result.pvsi.signalToNoiseConsistency, weight: '10%' },
+              { label: 'Morphology', value: result.pvsi.morphologyContribution, weight: '15%' },
+            ].map(({ label, value, weight }) => (
+              <div key={label} className="text-center p-2 bg-muted/30 rounded">
+                <div className={cn("font-bold", getSRIColor(value))}>{Math.round(value * 100)}</div>
+                <div className="text-muted-foreground">{label}</div>
+                <div className="text-muted-foreground/60">{weight}</div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Primary Screening Card */}
       <Card className={cn("border-2", riskStyles.border, riskStyles.bg)}>
@@ -189,7 +216,7 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="text-center p-4 bg-background/80 rounded-lg border">
               <div className="text-3xl font-bold text-primary">{result.riskScore}%</div>
-              <div className="text-sm text-muted-foreground">Screening Score</div>
+              <div className="text-sm text-muted-foreground">Screening Signal</div>
               <div className="text-xs text-muted-foreground">95% CI: {result.confidenceInterval.lower}–{result.confidenceInterval.upper}%</div>
             </div>
             <div className="text-center p-4 bg-background/80 rounded-lg border">
@@ -207,46 +234,50 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
             <div className="text-center p-4 bg-background/80 rounded-lg border">
               <div className="text-3xl font-bold text-muted-foreground">{result.overallConfidence}%</div>
               <div className="text-sm text-muted-foreground">Confidence</div>
-              <div className="text-xs text-muted-foreground">Capped at 82%</div>
+              <div className="text-xs text-muted-foreground">Capped at 78%</div>
             </div>
           </div>
 
-          {/* Signal Reliability Breakdown */}
+          {/* Signal Reliability + Quality Gate Breakdown */}
           <div className="p-4 bg-background/60 rounded-lg border">
             <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
               <Signal className="h-4 w-4 text-primary" />
-              Signal Reliability Breakdown
+              Signal Reliability & Quality Gate
             </h4>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-              <div>
-                <span className="text-muted-foreground">Image Quality</span>
-                <Progress value={result.signalReliability.imageQuality * 100} className="h-1.5 mt-1" />
-                <span className={cn("font-medium", getSRIColor(result.signalReliability.imageQuality))}>
-                  {Math.round(result.signalReliability.imageQuality * 100)}%
-                </span>
-              </div>
-              <div>
-                <span className="text-muted-foreground">Signal Stability</span>
-                <Progress value={result.signalReliability.signalStability * 100} className="h-1.5 mt-1" />
-                <span className={cn("font-medium", getSRIColor(result.signalReliability.signalStability))}>
-                  {Math.round(result.signalReliability.signalStability * 100)}%
-                </span>
-              </div>
-              <div>
-                <span className="text-muted-foreground">Region Agreement</span>
-                <Progress value={result.signalReliability.crossRegionAgreement * 100} className="h-1.5 mt-1" />
-                <span className={cn("font-medium", getSRIColor(result.signalReliability.crossRegionAgreement))}>
-                  {Math.round(result.signalReliability.crossRegionAgreement * 100)}%
-                </span>
-              </div>
-              <div>
-                <span className="text-muted-foreground">Population Coverage</span>
-                <Progress value={result.signalReliability.demographicCoverage * 100} className="h-1.5 mt-1" />
-                <span className={cn("font-medium", getSRIColor(result.signalReliability.demographicCoverage))}>
-                  {Math.round(result.signalReliability.demographicCoverage * 100)}%
-                </span>
-              </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs mb-3">
+              {[
+                { label: 'Image Quality', value: result.signalReliability.imageQuality },
+                { label: 'Signal Stability', value: result.signalReliability.signalStability },
+                { label: 'Region Agreement', value: result.signalReliability.crossRegionAgreement },
+                { label: 'Population Coverage', value: result.signalReliability.demographicCoverage },
+              ].map(({ label, value }) => (
+                <div key={label}>
+                  <span className="text-muted-foreground">{label}</span>
+                  <Progress value={value * 100} className="h-1.5 mt-1" />
+                  <span className={cn("font-medium", getSRIColor(value))}>{Math.round(value * 100)}%</span>
+                </div>
+              ))}
             </div>
+            {/* Quality Gate sub-metrics */}
+            <div className="grid grid-cols-3 md:grid-cols-5 gap-2 text-xs pt-2 border-t">
+              {[
+                { label: 'Motion', value: 1 - result.signalReliability.qualityGate.motionScore, invert: true },
+                { label: 'Lighting', value: 1 - result.signalReliability.qualityGate.lightingVariance, invert: true },
+                { label: 'Frame Stability', value: result.signalReliability.qualityGate.frameStability },
+                { label: 'SNR', value: result.signalReliability.qualityGate.crossRegionSNR },
+                { label: 'Gate Score', value: result.signalReliability.qualityGate.overallGate },
+              ].map(({ label, value }) => (
+                <div key={label} className="text-center">
+                  <div className={cn("font-bold text-sm", getSRIColor(value))}>{Math.round(value * 100)}</div>
+                  <div className="text-muted-foreground">{label}</div>
+                </div>
+              ))}
+            </div>
+            {!result.signalReliability.qualityGate.passesGate && (
+              <div className="mt-2 p-2 bg-red-50 dark:bg-red-950/20 rounded border border-red-200 text-xs text-red-700 dark:text-red-300">
+                ⚠ Quality gate FAILED — predictions suppressed to maximum uncertainty. Repeat capture recommended.
+              </div>
+            )}
           </div>
 
           {/* Clinical Action */}
@@ -282,30 +313,22 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
           <TabsTrigger value="explain">Explain</TabsTrigger>
         </TabsList>
 
-        {/* Biomarkers Tab — renamed to "Indicators" */}
+        {/* Biomarkers Tab */}
         <TabsContent value="biomarkers">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Eye className="h-5 w-5 text-primary" />
-                Physiological Indicators Detected
-              </CardTitle>
+              <CardTitle className="flex items-center gap-2"><Eye className="h-5 w-5 text-primary" /> Physiological Indicators Detected</CardTitle>
               <CardDescription>Evidence-based facial markers with individual likelihood ratios. Detection is probabilistic, not definitive.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               {Object.entries(result.biomarkers).filter(([_, b]) => b !== null).map(([key, biomarker]) => {
                 if (!biomarker) return null;
                 return (
-                  <div key={key} className={cn(
-                    "p-4 rounded-lg border",
-                    biomarker.detected ? "bg-amber-50 dark:bg-amber-950/20 border-amber-200" : "bg-muted/30"
-                  )}>
+                  <div key={key} className={cn("p-4 rounded-lg border", biomarker.detected ? "bg-amber-50 dark:bg-amber-950/20 border-amber-200" : "bg-muted/30")}>
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-semibold">{biomarker.name}</span>
                       <div className="flex items-center gap-2">
-                        <Badge variant={biomarker.detected ? "default" : "secondary"}>
-                          {biomarker.detected ? 'Signal Detected' : 'Not Detected'}
-                        </Badge>
+                        <Badge variant={biomarker.detected ? "default" : "secondary"}>{biomarker.detected ? 'Signal Detected' : 'Not Detected'}</Badge>
                         <Badge variant="outline" className="text-xs">{biomarker.evidenceStrength}</Badge>
                       </div>
                     </div>
@@ -330,38 +353,35 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
         <TabsContent value="vessels">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Heart className="h-5 w-5 text-primary" />
-                Vessel Territory Screening Signals
-              </CardTitle>
-              <CardDescription>
-                Estimated per-territory screening signals. These are statistical estimates, not imaging findings. 
-                Clinical coronary assessment is required for any territory with elevated signals.
-              </CardDescription>
+              <CardTitle className="flex items-center gap-2"><Heart className="h-5 w-5 text-primary" /> Vessel Territory Screening Signals</CardTitle>
+              <CardDescription>Estimated per-territory screening signals derived from PVSI. These are statistical estimates, not imaging findings.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {result.vesselAnalysis.map((vessel) => (
-                <div key={vessel.vessel} className={cn("p-4 rounded-lg border", getVesselColor(vessel.stenosisProbability))}>
-                  <div className="flex items-center justify-between mb-2">
-                    <div>
-                      <span className="font-bold text-lg">{vessel.vessel}</span>
-                      <span className="text-sm ml-2 text-muted-foreground">({vessel.fullName})</span>
+              {result.vesselAnalysis.map((vessel) => {
+                const color = vessel.stenosisProbability > 0.55 ? 'text-red-600 bg-red-100 dark:bg-red-900/30' : vessel.stenosisProbability > 0.30 ? 'text-amber-600 bg-amber-100 dark:bg-amber-900/30' : 'text-green-600 bg-green-100 dark:bg-green-900/30';
+                return (
+                  <div key={vessel.vessel} className={cn("p-4 rounded-lg border", color)}>
+                    <div className="flex items-center justify-between mb-2">
+                      <div>
+                        <span className="font-bold text-lg">{vessel.vessel}</span>
+                        <span className="text-sm ml-2 text-muted-foreground">({vessel.fullName})</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-2xl font-bold">{Math.round(vessel.stenosisProbability * 100)}%</div>
+                        <Badge variant="outline" className="text-xs">Screening Signal</Badge>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <div className="text-2xl font-bold">{Math.round(vessel.stenosisProbability * 100)}%</div>
-                      <Badge variant="outline" className="text-xs">Screening Signal</Badge>
-                    </div>
+                    <Progress value={vessel.stenosisProbability * 100} className="h-2 mb-2" />
+                    <p className="text-sm text-muted-foreground">{vessel.clinicalImplication}</p>
+                    <p className="text-xs mt-1">Territory: {vessel.territoryRisk} • Conf: {Math.round(vessel.confidence * 100)}%</p>
                   </div>
-                  <Progress value={vessel.stenosisProbability * 100} className="h-2 mb-2" />
-                  <p className="text-sm text-muted-foreground">{vessel.clinicalImplication}</p>
-                  <p className="text-xs mt-1">Territory: {vessel.territoryRisk} • Conf: {Math.round(vessel.confidence * 100)}%</p>
-                </div>
-              ))}
+                );
+              })}
               {result.multiVesselRisk && (
                 <Alert className="border-amber-300 bg-amber-50 dark:bg-amber-950/30">
                   <AlertTriangle className="h-4 w-4 text-amber-600" />
                   <AlertDescription className="text-amber-700 dark:text-amber-300">
-                    Screening signals elevated in multiple territories. Clinical evaluation recommended to assess actual vessel status.
+                    Screening signals elevated in multiple territories. Clinical evaluation recommended.
                   </AlertDescription>
                 </Alert>
               )}
@@ -373,69 +393,37 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
         <TabsContent value="trajectory">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-primary" />
-                Projected Screening Trajectory
-              </CardTitle>
-              <CardDescription>Estimated trajectory based on current signals and modifiable risk factors. Not a prediction of future events.</CardDescription>
+              <CardTitle className="flex items-center gap-2"><TrendingUp className="h-5 w-5 text-primary" /> Projected Screening Trajectory</CardTitle>
+              <CardDescription>Estimated trajectory based on PVSI-derived signals and modifiable risk factors. Not a prediction of future events.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-4 gap-2 text-center">
-                <div className="p-3 bg-primary/10 rounded-lg border">
-                  <div className="text-2xl font-bold text-primary">{result.temporalForecast.currentRisk}%</div>
-                  <div className="text-xs text-muted-foreground">Current</div>
-                </div>
-                <div className="p-3 bg-muted/30 rounded-lg">
-                  <div className="text-xl font-bold">{result.temporalForecast.year1Projection}%</div>
-                  <div className="text-xs text-muted-foreground">Year 1</div>
-                </div>
-                <div className="p-3 bg-muted/30 rounded-lg">
-                  <div className="text-xl font-bold">{result.temporalForecast.year5Projection}%</div>
-                  <div className="text-xs text-muted-foreground">Year 5</div>
-                </div>
-                <div className={cn(
-                  "p-3 rounded-lg border",
-                  result.temporalForecast.year10Projection > 60 ? "bg-red-100 dark:bg-red-900/30 border-red-300" : "bg-muted/30"
-                )}>
-                  <div className="text-xl font-bold">{result.temporalForecast.year10Projection}%</div>
-                  <div className="text-xs text-muted-foreground">Year 10</div>
-                </div>
+                <div className="p-3 bg-primary/10 rounded-lg border"><div className="text-2xl font-bold text-primary">{result.temporalForecast.currentRisk}%</div><div className="text-xs text-muted-foreground">Current</div></div>
+                <div className="p-3 bg-muted/30 rounded-lg"><div className="text-xl font-bold">{result.temporalForecast.year1Projection}%</div><div className="text-xs text-muted-foreground">Year 1</div></div>
+                <div className="p-3 bg-muted/30 rounded-lg"><div className="text-xl font-bold">{result.temporalForecast.year5Projection}%</div><div className="text-xs text-muted-foreground">Year 5</div></div>
+                <div className={cn("p-3 rounded-lg border", result.temporalForecast.year10Projection > 60 ? "bg-red-100 dark:bg-red-900/30 border-red-300" : "bg-muted/30")}><div className="text-xl font-bold">{result.temporalForecast.year10Projection}%</div><div className="text-xs text-muted-foreground">Year 10</div></div>
               </div>
 
-              <div className={cn(
-                "p-4 rounded-lg border",
-                result.temporalForecast.trajectoryType === 'converter_risk' ? 'border-red-300 bg-red-50 dark:bg-red-950/20' :
-                result.temporalForecast.trajectoryType === 'accelerating' ? 'border-orange-300 bg-orange-50 dark:bg-orange-950/20' :
-                'bg-muted/30'
-              )}>
+              <div className={cn("p-4 rounded-lg border", result.temporalForecast.trajectoryType === 'converter_risk' ? 'border-red-300 bg-red-50 dark:bg-red-950/20' : result.temporalForecast.trajectoryType === 'accelerating' ? 'border-orange-300 bg-orange-50 dark:bg-orange-950/20' : 'bg-muted/30')}>
                 <div className="flex items-center gap-2 mb-2">
                   <Activity className="h-5 w-5 text-primary" />
                   <span className="font-semibold">Trajectory: {result.temporalForecast.trajectoryType.replace(/_/g, ' ').toUpperCase()}</span>
                 </div>
                 {result.temporalForecast.trajectoryType === 'converter_risk' && (
-                  <p className="text-sm text-red-700 dark:text-red-300">
-                    Estimated progression probability: {Math.round(result.temporalForecast.converterProbability * 100)}% — elevated likelihood of clinically significant progression.
-                  </p>
+                  <p className="text-sm text-red-700 dark:text-red-300">Estimated progression probability: {Math.round(result.temporalForecast.converterProbability * 100)}%</p>
                 )}
-                <p className="text-xs text-muted-foreground mt-2">
-                  Trajectory estimates are based on population-level data and modifiable risk factors. Individual outcomes may vary significantly.
-                </p>
+                <p className="text-xs text-muted-foreground mt-2">Trajectory estimates are based on population-level data. Individual outcomes may vary significantly.</p>
               </div>
 
               {result.temporalForecast.riskFactorImpact.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="font-semibold flex items-center gap-2">
-                    <Lightbulb className="h-4 w-4 text-primary" />
-                    Risk Factor Contributions
-                  </h4>
+                  <h4 className="font-semibold flex items-center gap-2"><Lightbulb className="h-4 w-4 text-primary" /> Risk Factor Contributions</h4>
                   {result.temporalForecast.riskFactorImpact.map((factor, idx) => (
                     <div key={idx} className="flex items-center justify-between p-2 bg-muted/30 rounded">
                       <span className="text-sm">{factor.factor}</span>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium text-red-600">+{Math.round(factor.contribution * 100)}%</span>
-                        <Badge variant={factor.modifiable ? "default" : "secondary"} className="text-xs">
-                          {factor.modifiable ? 'Modifiable' : 'Non-modifiable'}
-                        </Badge>
+                        <Badge variant={factor.modifiable ? "default" : "secondary"} className="text-xs">{factor.modifiable ? 'Modifiable' : 'Non-modifiable'}</Badge>
                       </div>
                     </div>
                   ))}
@@ -449,27 +437,16 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
         <TabsContent value="explain">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Microscope className="h-5 w-5 text-primary" />
-                Physiological Explainability
-              </CardTitle>
-              <CardDescription>
-                How each facial region contributed to the screening signal. Contributions are based on established biological mechanisms.
-              </CardDescription>
+              <CardTitle className="flex items-center gap-2"><Microscope className="h-5 w-5 text-primary" /> Physiological Explainability</CardTitle>
+              <CardDescription>How each physiological signal contributed to the PVSI-derived screening output. All explanations map to biological mechanisms.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {result.shapExplanations.map((shap, idx) => (
-                <div key={idx} className={cn(
-                  "p-4 rounded-lg border",
-                  shap.direction === 'increases_risk' ? 'bg-red-50 dark:bg-red-950/20 border-red-200' :
-                  shap.direction === 'decreases_risk' ? 'bg-green-50 dark:bg-green-950/20 border-green-200' :
-                  'bg-muted/30'
-                )}>
+                <div key={idx} className={cn("p-4 rounded-lg border", shap.direction === 'increases_risk' ? 'bg-red-50 dark:bg-red-950/20 border-red-200' : shap.direction === 'decreases_risk' ? 'bg-green-50 dark:bg-green-950/20 border-green-200' : 'bg-muted/30')}>
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-semibold">{shap.region}</span>
                     <Badge variant={shap.direction === 'increases_risk' ? 'destructive' : shap.direction === 'decreases_risk' ? 'default' : 'secondary'}>
-                      {shap.direction === 'increases_risk' ? '+' : shap.direction === 'decreases_risk' ? '-' : ''}
-                      {Math.abs(Math.round(shap.contribution * 100))}%
+                      {shap.direction === 'increases_risk' ? '+' : shap.direction === 'decreases_risk' ? '-' : ''}{Math.abs(Math.round(shap.contribution * 100))}%
                     </Badge>
                   </div>
                   <p className="text-sm text-muted-foreground">{shap.biologicalMechanism}</p>
@@ -485,10 +462,7 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
       <Card>
         <CardHeader>
           <Button variant="ghost" className="w-full justify-between p-0 h-auto hover:bg-transparent" onClick={() => toggleSection('benchmarks')}>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <BarChart3 className="h-5 w-5 text-primary" />
-              Comparative Benchmarking
-            </CardTitle>
+            <CardTitle className="flex items-center gap-2 text-base"><BarChart3 className="h-5 w-5 text-primary" /> Comparative Benchmarking</CardTitle>
             {expandedSections.has('benchmarks') ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
           </Button>
         </CardHeader>
@@ -513,13 +487,8 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
       {result.biasWarnings.length > 0 && (
         <Card className="border-amber-200 dark:border-amber-800">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-amber-700 dark:text-amber-300">
-              <AlertTriangle className="h-5 w-5" />
-              Bias & Uncertainty Adjustments
-            </CardTitle>
-            <CardDescription>
-              Transparency about known sources of uncertainty in this screening result.
-            </CardDescription>
+            <CardTitle className="flex items-center gap-2 text-amber-700 dark:text-amber-300"><AlertTriangle className="h-5 w-5" /> Bias & Uncertainty Adjustments</CardTitle>
+            <CardDescription>Transparency about known sources of uncertainty in this screening result.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             {result.biasWarnings.map((warning, idx) => (
@@ -540,54 +509,35 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
       <Card>
         <CardHeader>
           <Button variant="ghost" className="w-full justify-between p-0 h-auto hover:bg-transparent" onClick={() => toggleSection('validation')}>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Shield className="h-5 w-5 text-primary" />
-              Clinical Validation Metrics
-            </CardTitle>
+            <CardTitle className="flex items-center gap-2 text-base"><Shield className="h-5 w-5 text-primary" /> Clinical Validation Metrics</CardTitle>
             {expandedSections.has('validation') ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
           </Button>
         </CardHeader>
         {expandedSections.has('validation') && (
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-              <div className="text-center p-3 bg-muted/30 rounded-lg">
-                <div className="text-xl font-bold text-primary">{result.validationMetrics.auc}</div>
-                <div className="text-xs text-muted-foreground">AUC</div>
-              </div>
-              <div className="text-center p-3 bg-muted/30 rounded-lg">
-                <div className="text-xl font-bold">{Math.round(result.validationMetrics.sensitivity * 100)}%</div>
-                <div className="text-xs text-muted-foreground">Sensitivity</div>
-              </div>
-              <div className="text-center p-3 bg-muted/30 rounded-lg">
-                <div className="text-xl font-bold">{Math.round(result.validationMetrics.specificity * 100)}%</div>
-                <div className="text-xs text-muted-foreground">Specificity</div>
-              </div>
-              <div className="text-center p-3 bg-muted/30 rounded-lg">
-                <div className="text-xl font-bold">{result.validationMetrics.sampleSize.toLocaleString()}</div>
-                <div className="text-xs text-muted-foreground">Sample Size</div>
-              </div>
+              <div className="text-center p-3 bg-muted/30 rounded-lg"><div className="text-xl font-bold text-primary">{result.validationMetrics.auc}</div><div className="text-xs text-muted-foreground">AUC</div></div>
+              <div className="text-center p-3 bg-muted/30 rounded-lg"><div className="text-xl font-bold">{Math.round(result.validationMetrics.sensitivity * 100)}%</div><div className="text-xs text-muted-foreground">Sensitivity</div></div>
+              <div className="text-center p-3 bg-muted/30 rounded-lg"><div className="text-xl font-bold">{Math.round(result.validationMetrics.specificity * 100)}%</div><div className="text-xs text-muted-foreground">Specificity</div></div>
+              <div className="text-center p-3 bg-muted/30 rounded-lg"><div className="text-xl font-bold">{result.validationMetrics.sampleSize.toLocaleString()}</div><div className="text-xs text-muted-foreground">Sample Size</div></div>
             </div>
             <p className="text-sm text-muted-foreground">{result.validationMetrics.studyReference}</p>
             <p className="text-xs text-muted-foreground mt-1">Cohort: {result.validationMetrics.validationCohort}</p>
-            <p className="text-xs text-amber-600 mt-2">
-              Note: Validation data is from the Lin et al. study. NEMO-AI's prototype has not been independently validated on a clinical dataset.
-            </p>
+            <p className="text-xs text-amber-600 mt-2">Note: Validation data is from the Lin et al. study. NEMO-AI's prototype has not been independently validated on a clinical dataset.</p>
           </CardContent>
         )}
       </Card>
 
       {/* Comprehensive Disclaimer */}
       <div className="p-4 bg-muted/30 rounded-lg border">
-        <h4 className="font-semibold mb-2 text-sm flex items-center gap-2">
-          <Info className="h-4 w-4" />
-          Medical Disclaimer & Limitations
-        </h4>
+        <h4 className="font-semibold mb-2 text-sm flex items-center gap-2"><Info className="h-4 w-4" /> Medical Disclaimer & Limitations</h4>
         <p className="text-xs text-muted-foreground leading-relaxed">{result.disclaimer}</p>
         <div className="mt-3 text-xs text-muted-foreground space-y-1">
           <p>• This system cannot diagnose coronary artery disease or any medical condition.</p>
-          <p>• Results are screening signals only — they estimate pre-test probability, not disease status.</p>
+          <p>• Results are screening-level physiological signal assessments — they estimate pre-test probability, not disease status.</p>
           <p>• The system should not be used for individuals with acute symptoms.</p>
-          <p>• Confidence scores are capped at {Math.round(0.82 * 100)}% to prevent overreliance.</p>
+          <p>• Confidence scores are capped at {Math.round(0.78 * 100)}% to prevent overreliance on screening signals.</p>
+          <p>• Risk is derived from PVSI (Physiological Vascular Stability Index), not directly predicted.</p>
           <p>• v{result.engineVersion} • Processed in {result.processingTimeMs.toFixed(0)}ms</p>
         </div>
       </div>
