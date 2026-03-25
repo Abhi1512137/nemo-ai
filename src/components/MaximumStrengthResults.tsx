@@ -1,16 +1,16 @@
 /**
- * NEMO-AI Screening Results Display v6.0
+ * NEMO-AI Screening Results Display v7.0
  * 
- * PVSI-grounded, conservative screening output.
+ * Ultra-hardened physiological measurement instrument output.
  * 
- * KEY v6.0 LANGUAGE DISCIPLINE:
- * - "Screening signal" not "risk score"
- * - "Pre-test probability estimate" not "diagnosis"
- * - "Physiological vascular stability" not "disease markers"
- * - PVSI shown prominently as intermediate index
- * - Signal Quality Gate shown when failed
- * - "Low confidence — repeat capture recommended" banner
- * - Confidence capped at 78%
+ * v7.0 DISPLAY CHANGES:
+ * - 6-axis Signal Reliability Score (SRS) visualization
+ * - Physiological waveform reconstruction metrics
+ * - PVSI with multi-window + phase synchronization breakdown
+ * - True mathematical confidence (never cosmetic)
+ * - Temporal output smoothing — demo-stable
+ * - Confidence capped at 75%
+ * - All language: "screening-level physiological signal assessment"
  */
 
 import { useState, useEffect } from 'react';
@@ -24,7 +24,7 @@ import {
   Heart, Activity, AlertTriangle, CheckCircle, AlertCircle,
   TrendingUp, Target, Microscope, BarChart3, Eye, Shield,
   ChevronDown, ChevronUp, Lightbulb, XCircle, Info, Signal,
-  RefreshCw, Waves,
+  RefreshCw, Waves, Gauge, Radar,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -91,7 +91,7 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
     }
   };
 
-  const getSRIColor = (score: number) => {
+  const getScoreColor = (score: number) => {
     if (score >= 0.60) return 'text-emerald-600';
     if (score >= 0.38) return 'text-amber-600';
     return 'text-red-600';
@@ -105,13 +105,14 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
         <CardContent className="p-8 text-center">
           <Activity className="h-12 w-12 text-primary mx-auto mb-4 animate-pulse" />
           <h3 className="text-2xl font-bold mb-2">Physiological Signal Analysis</h3>
-          <p className="text-muted-foreground mb-6">Processing with PVSI engine v6.0...</p>
+          <p className="text-muted-foreground mb-6">Processing with ultra-hardened engine v7.0...</p>
           <div className="max-w-md mx-auto space-y-2 text-sm">
             <div className="flex justify-between"><span>Multi-Region Signal Extraction</span><span className="text-primary">✓</span></div>
-            <div className="flex justify-between"><span>Signal Quality Gate Assessment</span><span className="animate-pulse">Processing...</span></div>
-            <div className="flex justify-between text-muted-foreground"><span>PVSI Computation</span><span>Pending</span></div>
-            <div className="flex justify-between text-muted-foreground"><span>Cross-Region Consistency Check</span><span>Pending</span></div>
-            <div className="flex justify-between text-muted-foreground"><span>Isotonic Calibration</span><span>Pending</span></div>
+            <div className="flex justify-between"><span>6-Axis Signal Integrity Assessment</span><span className="animate-pulse">Processing...</span></div>
+            <div className="flex justify-between text-muted-foreground"><span>Physiological Waveform Reconstruction</span><span>Pending</span></div>
+            <div className="flex justify-between text-muted-foreground"><span>PVSI Multi-Window Computation</span><span>Pending</span></div>
+            <div className="flex justify-between text-muted-foreground"><span>Phase Synchronization Analysis</span><span>Pending</span></div>
+            <div className="flex justify-between text-muted-foreground"><span>Monotonic Logistic Calibration</span><span>Pending</span></div>
           </div>
         </CardContent>
       </Card>
@@ -119,32 +120,34 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
   }
 
   const riskStyles = getRiskStyles(result.riskBand);
+  const srs = result.signalReliability.srsV7;
+  const wf = result.signalReliability.physiologicalWaveform;
 
   return (
     <div className="space-y-6">
-      {/* Critical Disclaimer — ALWAYS FIRST */}
+      {/* Critical Disclaimer */}
       <Alert variant="default" className="border-2 border-orange-300 dark:border-orange-700 bg-orange-50 dark:bg-orange-950/30">
         <Shield className="h-5 w-5 text-orange-600" />
-        <AlertTitle className="text-orange-800 dark:text-orange-200 font-bold">Stage-0 Screening — Not a Diagnosis</AlertTitle>
+        <AlertTitle className="text-orange-800 dark:text-orange-200 font-bold">Stage-0 Screening Instrument — Not a Diagnosis</AlertTitle>
         <AlertDescription className="text-orange-700 dark:text-orange-300 text-sm mt-1">
-          This tool estimates pre-test probability using facial physiological vascular stability signals. Expected false positives: ~46%. Expected false negatives: ~20%. 
+          This instrument estimates pre-test probability using physiological vascular stability signals. Expected false positives: ~46%. Expected false negatives: ~20%. 
           Clinical confirmation is always required. This is a screening aid, not a diagnostic instrument.
         </AlertDescription>
       </Alert>
 
-      {/* v6.0: Rescan Recommendation Banner */}
+      {/* Rescan Recommendation */}
       {result.signalReliability.recommendRescan && (
         <Alert className="border-2 border-red-400 dark:border-red-700 bg-red-50 dark:bg-red-950/30">
           <RefreshCw className="h-5 w-5 text-red-600" />
           <AlertTitle className="text-red-800 dark:text-red-200 font-bold">Low Confidence — Repeat Capture Recommended</AlertTitle>
           <AlertDescription className="text-red-700 dark:text-red-300 text-sm mt-1">
-            {result.signalReliability.suppressionReason || 'Signal quality is insufficient for a reliable screening result. Please retake photos in better lighting with a steady hold.'}
+            {result.signalReliability.suppressionReason || 'Signal quality insufficient for reliable screening. Please retake photos in better lighting with a steady hold.'}
             <span className="block mt-1 font-medium">The system prefers honest uncertainty over false precision.</span>
           </AlertDescription>
         </Alert>
       )}
 
-      {/* v6.0: Quality Gate Warning (non-rescan cases) */}
+      {/* Quality Notice (non-rescan) */}
       {!result.signalReliability.recommendRescan && result.signalReliability.suppressionReason && (
         <Alert className="border-2 border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30">
           <Signal className="h-5 w-5 text-amber-600" />
@@ -155,19 +158,19 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
         </Alert>
       )}
 
-      {/* PVSI Card (v6.0 — the intermediate physiological index) */}
+      {/* PVSI Card — core physiological index */}
       <Card className="border-2 border-primary/20">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <Waves className="h-5 w-5 text-primary" />
             Physiological Vascular Stability Index (PVSI)
           </CardTitle>
-          <CardDescription>Composite index derived from temporal perfusion signals, cross-region agreement, and signal consistency. Risk is derived from this index, not directly predicted.</CardDescription>
+          <CardDescription>Composite index derived from temporal perfusion signals, cross-region agreement, phase synchronization, and multi-window consistency. Risk is derived from this index, not directly predicted.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center gap-4">
             <div className="text-center">
-              <div className={cn("text-4xl font-bold", getSRIColor(result.pvsi.overall))}>
+              <div className={cn("text-4xl font-bold", getScoreColor(result.pvsi.overall))}>
                 {Math.round(result.pvsi.overall * 100)}
               </div>
               <div className="text-xs text-muted-foreground">PVSI Score</div>
@@ -177,21 +180,34 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
               <p className="text-sm text-muted-foreground">{result.pvsi.interpretation}</p>
             </div>
           </div>
-          <div className="grid grid-cols-3 md:grid-cols-6 gap-2 text-xs">
+          <div className="grid grid-cols-3 md:grid-cols-5 gap-2 text-xs">
             {[
-              { label: 'Perfusion', value: result.pvsi.perfusionStability, weight: '25%' },
-              { label: 'Temporal', value: result.pvsi.temporalCoherence, weight: '15%' },
-              { label: 'Region Agree.', value: result.pvsi.crossRegionAgreement, weight: '20%' },
-              { label: 'Inter-Frame', value: result.pvsi.interFrameVariability, weight: '15%' },
-              { label: 'SNR', value: result.pvsi.signalToNoiseConsistency, weight: '10%' },
-              { label: 'Morphology', value: result.pvsi.morphologyContribution, weight: '15%' },
-            ].map(({ label, value, weight }) => (
+              { label: 'Perfusion', value: result.pvsi.perfusionStability },
+              { label: 'Temporal', value: result.pvsi.temporalCoherence },
+              { label: 'Region Agree.', value: result.pvsi.crossRegionAgreement },
+              { label: 'Phase Sync', value: result.pvsi.phaseSynchronization },
+              { label: 'Var. Damping', value: result.pvsi.varianceDampingFactor },
+            ].map(({ label, value }) => (
               <div key={label} className="text-center p-2 bg-muted/30 rounded">
-                <div className={cn("font-bold", getSRIColor(value))}>{Math.round(value * 100)}</div>
+                <div className={cn("font-bold", getScoreColor(value))}>{Math.round(value * 100)}</div>
                 <div className="text-muted-foreground">{label}</div>
-                <div className="text-muted-foreground/60">{weight}</div>
               </div>
             ))}
+          </div>
+          {/* Multi-window agreement */}
+          <div className="grid grid-cols-3 gap-2 text-xs pt-2 border-t">
+            <div className="text-center p-2 bg-muted/20 rounded">
+              <div className={cn("font-bold", getScoreColor(result.pvsi.shortWindowPVSI))}>{Math.round(result.pvsi.shortWindowPVSI * 100)}</div>
+              <div className="text-muted-foreground">Short Window</div>
+            </div>
+            <div className="text-center p-2 bg-muted/20 rounded">
+              <div className={cn("font-bold", getScoreColor(result.pvsi.mediumWindowPVSI))}>{Math.round(result.pvsi.mediumWindowPVSI * 100)}</div>
+              <div className="text-muted-foreground">Medium Window</div>
+            </div>
+            <div className="text-center p-2 bg-muted/20 rounded">
+              <div className={cn("font-bold", getScoreColor(result.pvsi.multiWindowAgreement))}>{Math.round(result.pvsi.multiWindowAgreement * 100)}</div>
+              <div className="text-muted-foreground">Window Agree.</div>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -212,7 +228,6 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
           <CardDescription>{riskStyles.sublabel}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          {/* Core Metrics */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="text-center p-4 bg-background/80 rounded-lg border">
               <div className="text-3xl font-bold text-primary">{result.riskScore}%</div>
@@ -220,7 +235,7 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
               <div className="text-xs text-muted-foreground">95% CI: {result.confidenceInterval.lower}–{result.confidenceInterval.upper}%</div>
             </div>
             <div className="text-center p-4 bg-background/80 rounded-lg border">
-              <div className={cn("text-3xl font-bold", getSRIColor(result.signalReliability.overall))}>
+              <div className={cn("text-3xl font-bold", getScoreColor(result.signalReliability.overall))}>
                 {Math.round(result.signalReliability.overall * 100)}%
               </div>
               <div className="text-sm text-muted-foreground">Signal Reliability</div>
@@ -233,51 +248,65 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
             </div>
             <div className="text-center p-4 bg-background/80 rounded-lg border">
               <div className="text-3xl font-bold text-muted-foreground">{result.overallConfidence}%</div>
-              <div className="text-sm text-muted-foreground">Confidence</div>
-              <div className="text-xs text-muted-foreground">Capped at 78%</div>
+              <div className="text-sm text-muted-foreground">True Confidence</div>
+              <div className="text-xs text-muted-foreground">Capped at 75%</div>
             </div>
           </div>
 
-          {/* Signal Reliability + Quality Gate Breakdown */}
+          {/* 6-Axis Signal Integrity (v7.0) */}
           <div className="p-4 bg-background/60 rounded-lg border">
             <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
-              <Signal className="h-4 w-4 text-primary" />
-              Signal Reliability & Quality Gate
+              <Radar className="h-4 w-4 text-primary" />
+              6-Axis Signal Integrity (SRS v7.0)
             </h4>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs mb-3">
+            <div className="grid grid-cols-3 md:grid-cols-7 gap-2 text-xs">
               {[
-                { label: 'Image Quality', value: result.signalReliability.imageQuality },
-                { label: 'Signal Stability', value: result.signalReliability.signalStability },
-                { label: 'Region Agreement', value: result.signalReliability.crossRegionAgreement },
-                { label: 'Population Coverage', value: result.signalReliability.demographicCoverage },
-              ].map(({ label, value }) => (
-                <div key={label}>
-                  <span className="text-muted-foreground">{label}</span>
-                  <Progress value={value * 100} className="h-1.5 mt-1" />
-                  <span className={cn("font-medium", getSRIColor(value))}>{Math.round(value * 100)}%</span>
-                </div>
-              ))}
-            </div>
-            {/* Quality Gate sub-metrics */}
-            <div className="grid grid-cols-3 md:grid-cols-5 gap-2 text-xs pt-2 border-t">
-              {[
-                { label: 'Motion', value: 1 - result.signalReliability.qualityGate.motionScore, invert: true },
-                { label: 'Lighting', value: 1 - result.signalReliability.qualityGate.lightingVariance, invert: true },
-                { label: 'Frame Stability', value: result.signalReliability.qualityGate.frameStability },
-                { label: 'SNR', value: result.signalReliability.qualityGate.crossRegionSNR },
-                { label: 'Gate Score', value: result.signalReliability.qualityGate.overallGate },
-              ].map(({ label, value }) => (
-                <div key={label} className="text-center">
-                  <div className={cn("font-bold text-sm", getSRIColor(value))}>{Math.round(value * 100)}</div>
+                { label: 'Motion', value: 1 - srs.motionInstability, bad: srs.motionInstability > 0.5 },
+                { label: 'Lum. Drift', value: 1 - srs.luminanceDrift, bad: srs.luminanceDrift > 0.4 },
+                { label: 'ROI Track', value: 1 - srs.roiTrackingDeviation, bad: srs.roiTrackingDeviation > 0.5 },
+                { label: 'Px Noise', value: 1 - srs.pixelTemporalNoise, bad: srs.pixelTemporalNoise > 0.5 },
+                { label: 'Compress.', value: 1 - srs.compressionArtifacts, bad: srs.compressionArtifacts > 0.4 },
+                { label: 'Exposure', value: 1 - srs.exposureFluctuation, bad: srs.exposureFluctuation > 0.4 },
+                { label: 'Composite', value: srs.compositeScore, bad: !srs.passesHardGate },
+              ].map(({ label, value, bad }) => (
+                <div key={label} className={cn("text-center p-2 rounded", bad ? "bg-red-50 dark:bg-red-950/20" : "bg-muted/30")}>
+                  <div className={cn("font-bold text-sm", getScoreColor(value))}>{Math.round(value * 100)}</div>
                   <div className="text-muted-foreground">{label}</div>
                 </div>
               ))}
             </div>
-            {!result.signalReliability.qualityGate.passesGate && (
+            {srs.gateFailureReasons.length > 0 && (
               <div className="mt-2 p-2 bg-red-50 dark:bg-red-950/20 rounded border border-red-200 text-xs text-red-700 dark:text-red-300">
-                ⚠ Quality gate FAILED — predictions suppressed to maximum uncertainty. Repeat capture recommended.
+                ⚠ {srs.gateFailureReasons.join(' • ')}
               </div>
             )}
+          </div>
+
+          {/* Physiological Waveform Reconstruction (v7.0) */}
+          <div className="p-4 bg-background/60 rounded-lg border">
+            <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
+              <Gauge className="h-4 w-4 text-primary" />
+              Physiological Waveform Reconstruction
+            </h4>
+            <div className="grid grid-cols-3 md:grid-cols-6 gap-2 text-xs">
+              {[
+                { label: 'Periodicity', value: wf.pulsePeriodicity },
+                { label: 'Beat Var.', value: wf.interBeatVariability },
+                { label: 'Amplitude', value: wf.amplitudeModulation },
+                { label: 'Entropy', value: 1 - wf.signalEntropy },
+                { label: 'Smoothness', value: wf.waveformSmoothness },
+                { label: 'Recon. Quality', value: wf.reconstructionQuality },
+              ].map(({ label, value }) => (
+                <div key={label} className="text-center p-2 bg-muted/30 rounded">
+                  <div className={cn("font-bold", getScoreColor(value))}>{Math.round(value * 100)}</div>
+                  <div className="text-muted-foreground">{label}</div>
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-3 mt-2 text-xs text-muted-foreground">
+              <span>Drift corrected: {wf.baselineDriftCorrected ? '✓' : '✗'}</span>
+              <span>Band-pass applied: {wf.bandPassApplied ? '✓' : '✗'}</span>
+            </div>
           </div>
 
           {/* Clinical Action */}
@@ -313,7 +342,6 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
           <TabsTrigger value="explain">Explain</TabsTrigger>
         </TabsList>
 
-        {/* Biomarkers Tab */}
         <TabsContent value="biomarkers">
           <Card>
             <CardHeader>
@@ -349,12 +377,11 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
           </Card>
         </TabsContent>
 
-        {/* Vessel Analysis Tab */}
         <TabsContent value="vessels">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Heart className="h-5 w-5 text-primary" /> Vessel Territory Screening Signals</CardTitle>
-              <CardDescription>Estimated per-territory screening signals derived from PVSI. These are statistical estimates, not imaging findings.</CardDescription>
+              <CardDescription>Estimated per-territory signals derived from PVSI. Statistical estimates, not imaging findings.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {result.vesselAnalysis.map((vessel) => {
@@ -389,7 +416,6 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
           </Card>
         </TabsContent>
 
-        {/* Temporal Trajectory Tab */}
         <TabsContent value="trajectory">
           <Card>
             <CardHeader>
@@ -433,7 +459,6 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
           </Card>
         </TabsContent>
 
-        {/* Explainability Tab */}
         <TabsContent value="explain">
           <Card>
             <CardHeader>
@@ -533,10 +558,11 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
         <h4 className="font-semibold mb-2 text-sm flex items-center gap-2"><Info className="h-4 w-4" /> Medical Disclaimer & Limitations</h4>
         <p className="text-xs text-muted-foreground leading-relaxed">{result.disclaimer}</p>
         <div className="mt-3 text-xs text-muted-foreground space-y-1">
-          <p>• This system cannot diagnose coronary artery disease or any medical condition.</p>
+          <p>• This instrument cannot diagnose coronary artery disease or any medical condition.</p>
           <p>• Results are screening-level physiological signal assessments — they estimate pre-test probability, not disease status.</p>
           <p>• The system should not be used for individuals with acute symptoms.</p>
-          <p>• Confidence scores are capped at {Math.round(0.78 * 100)}% to prevent overreliance on screening signals.</p>
+          <p>• True confidence scores are mathematically derived from signal quality, temporal stability, and cross-region agreement — never cosmetic.</p>
+          <p>• Confidence is hard-capped at 75% to prevent overreliance on screening signals.</p>
           <p>• Risk is derived from PVSI (Physiological Vascular Stability Index), not directly predicted.</p>
           <p>• v{result.engineVersion} • Processed in {result.processingTimeMs.toFixed(0)}ms</p>
         </div>
