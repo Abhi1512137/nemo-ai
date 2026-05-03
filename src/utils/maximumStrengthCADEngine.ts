@@ -690,6 +690,12 @@ export class MaximumStrengthCADEngine {
   private previousOutput: { riskScore: number; confidence: number } | null = null;
   private readonly EMA_ALPHA = 0.7; // how much new value dominates (1=no smoothing)
 
+  // v7.1: Cross-run history (last 3) for Bayesian-style stability blending
+  private runHistory: { riskScore: number; confidence: number }[] = [];
+  private readonly MAX_HISTORY = 3;
+  // Numeric jitter dead-zone: differences ≤ this are absorbed
+  private readonly JITTER_DEADZONE = 2; // percentage points
+
   private readonly VALIDATION_METRICS = {
     faceOnly: {
       auc: 0.730, aucCI: '0.699-0.761',
