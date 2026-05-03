@@ -262,14 +262,14 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="text-center p-4 bg-background/80 rounded-lg border">
               <div className="text-3xl font-bold text-primary">{result.riskScore}%</div>
-              <div className="text-sm text-muted-foreground">Screening Signal</div>
-              <div className="text-xs text-muted-foreground">95% CI: {result.confidenceInterval.lower}–{result.confidenceInterval.upper}%</div>
+              <div className="text-sm text-muted-foreground">Screening Indication</div>
+              <div className="text-xs text-muted-foreground">Estimate range: {result.confidenceInterval.lower}–{result.confidenceInterval.upper}%</div>
             </div>
             <div className="text-center p-4 bg-background/80 rounded-lg border">
               <div className={cn("text-3xl font-bold", getScoreColor(result.signalReliability.overall))}>
                 {Math.round(result.signalReliability.overall * 100)}%
               </div>
-              <div className="text-sm text-muted-foreground">Signal Reliability</div>
+              <div className="text-sm text-muted-foreground">Signal Strength</div>
               <Badge variant="outline" className="mt-1 text-xs">{result.reliabilityLevel.toUpperCase()}</Badge>
             </div>
             <div className="text-center p-4 bg-background/80 rounded-lg border">
@@ -279,8 +279,8 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
             </div>
             <div className="text-center p-4 bg-background/80 rounded-lg border">
               <div className="text-3xl font-bold text-muted-foreground">{result.overallConfidence}%</div>
-              <div className="text-sm text-muted-foreground">True Confidence</div>
-              <div className="text-xs text-muted-foreground">Capped at 75%</div>
+              <div className="text-sm text-muted-foreground">Confidence Level</div>
+              <div className="text-xs text-muted-foreground">Conservative cap 75%</div>
             </div>
           </div>
 
