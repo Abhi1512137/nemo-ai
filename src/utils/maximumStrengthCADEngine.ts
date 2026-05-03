@@ -791,13 +791,26 @@ export class MaximumStrengthCADEngine {
     // STAGE 18: Temporal output smoothing for demo stability
     const smoothed = this.temporalSmooth(riskScore, trueConfidence);
 
+    // STAGE 19 (v7.1): Cross-photo + cross-run consistency
+    const consistency = this.computeConsistency(pvsi, smoothed.riskScore, smoothed.confidence);
+
+    // Apply confidence decay if cross-run results disagree strongly
+    const decayedConfidence = consistency.crossRunStability === 'unstable'
+      ? Math.max(20, smoothed.confidence - 10)
+      : consistency.crossRunStability === 'minor_variation'
+        ? Math.max(20, smoothed.confidence - 4)
+        : smoothed.confidence;
+
+    // Trust signals (neutral, no exaggeration)
+    const trustSignals = this.buildTrustSignals(srsV7, signalReliability, consistency, photos.length);
+
     const processingTimeMs = performance.now() - startTime;
 
     return {
       riskBand,
       riskScore: smoothed.riskScore,
       confidenceInterval,
-      overallConfidence: smoothed.confidence,
+      overallConfidence: decayedConfidence,
       pvsi,
       signalReliability,
       vesselAnalysis,
@@ -814,8 +827,10 @@ export class MaximumStrengthCADEngine {
       benchmarks: this.COMPETITIVE_BENCHMARKS,
       clinicalAction, ageAssessment, biasWarnings,
       reliabilityScore, reliabilityLevel,
+      consistency,
+      trustSignals,
       processingTimeMs,
-      engineVersion: '7.0.0-ultra-hardened',
+      engineVersion: '7.1.0-consistency',
       disclaimer: this.getComprehensiveDisclaimer(signalReliability, pvsi, waveform),
     };
   }
