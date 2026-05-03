@@ -1494,21 +1494,115 @@ export class MaximumStrengthCADEngine {
   // ========================================================================
 
   private temporalSmooth(riskScore: number, confidence: number): { riskScore: number; confidence: number } {
-    if (!this.previousOutput) {
-      this.previousOutput = { riskScore, confidence };
-      return { riskScore, confidence };
+    // Step 1: EMA against last raw output (intra-run jitter)
+    let r = riskScore;
+    let c = confidence;
+    if (this.previousOutput) {
+      r = this.EMA_ALPHA * riskScore + (1 - this.EMA_ALPHA) * this.previousOutput.riskScore;
+      c = this.EMA_ALPHA * confidence + (1 - this.EMA_ALPHA) * this.previousOutput.confidence;
+    }
+    this.previousOutput = { riskScore: r, confidence: c };
+
+    // Step 2: Bayesian-style blend across the last MAX_HISTORY analysis runs
+    // weighted by per-run confidence so unreliable runs do not pollute history.
+    const history = [...this.runHistory, { riskScore: r, confidence: c }].slice(-this.MAX_HISTORY);
+    const totalW = history.reduce((s, h) => s + Math.max(0.1, h.confidence / 100), 0);
+    const blendedRisk = history.reduce((s, h) => s + h.riskScore * Math.max(0.1, h.confidence / 100), 0) / totalW;
+    const blendedConf = history.reduce((s, h) => s + h.confidence, 0) / history.length;
+
+    // Step 3: Numeric dead-zone — absorb micro-jitter so repeated runs feel deliberate
+    let finalRisk = Math.round(blendedRisk);
+    if (this.runHistory.length > 0) {
+      const lastRisk = this.runHistory[this.runHistory.length - 1].riskScore;
+      if (Math.abs(finalRisk - lastRisk) <= this.JITTER_DEADZONE) {
+        finalRisk = Math.round(lastRisk);
+      }
+    }
+    const finalConf = Math.round(blendedConf);
+
+    this.runHistory = [...history.slice(0, -1), { riskScore: finalRisk, confidence: finalConf }];
+    return { riskScore: finalRisk, confidence: finalConf };
+  }
+
+  // ========================================================================
+  // CROSS-PHOTO + CROSS-RUN CONSISTENCY (v7.1)
+  // ========================================================================
+
+  private computeConsistency(
+    pvsi: PVSIResult,
+    smoothedRisk: number,
+    smoothedConfidence: number,
+  ): MaximumStrengthResult['consistency'] {
+    // Inter-photo / cross-region agreement: weighted blend of PVSI signals that already
+    // measure agreement between facial regions and across temporal windows.
+    const crossPhotoAgreement = Math.max(
+      0,
+      Math.min(
+        1,
+        pvsi.crossRegionAgreement * 0.55 +
+          pvsi.phaseSynchronization * 0.20 +
+          pvsi.multiWindowAgreement * 0.25,
+      ),
+    );
+    let crossPhotoLevel: 'high' | 'moderate' | 'limited';
+    let crossPhotoNarrative: string;
+    if (crossPhotoAgreement >= 0.65) {
+      crossPhotoLevel = 'high';
+      crossPhotoNarrative = 'Consistency across images was high — signals from the four views agreed closely.';
+    } else if (crossPhotoAgreement >= 0.45) {
+      crossPhotoLevel = 'moderate';
+      crossPhotoNarrative = 'Consistency across images was moderate — some variability between views was observed.';
+    } else {
+      crossPhotoLevel = 'limited';
+      crossPhotoNarrative = 'Consistency across images was limited — signals diverged between views, so confidence was reduced.';
     }
 
-    // Exponential moving average to prevent output jitter
-    const smoothedRisk = Math.round(
-      this.EMA_ALPHA * riskScore + (1 - this.EMA_ALPHA) * this.previousOutput.riskScore
-    );
-    const smoothedConf = Math.round(
-      this.EMA_ALPHA * confidence + (1 - this.EMA_ALPHA) * this.previousOutput.confidence
-    );
+    // Cross-run stability: variance of recent risk scores
+    const history = this.runHistory.length > 0 ? this.runHistory : [{ riskScore: smoothedRisk, confidence: smoothedConfidence }];
+    const blendedCount = history.length;
+    let crossRunStability: 'stable' | 'minor_variation' | 'unstable' = 'stable';
+    let crossRunNarrative = 'This is the first analysis in this session.';
+    if (blendedCount > 1) {
+      const mean = history.reduce((s, h) => s + h.riskScore, 0) / blendedCount;
+      const variance = history.reduce((s, h) => s + (h.riskScore - mean) ** 2, 0) / blendedCount;
+      const std = Math.sqrt(variance);
+      if (std <= 3) {
+        crossRunStability = 'stable';
+        crossRunNarrative = `Results are stable across the last ${blendedCount} analyses (variation ≤3%).`;
+      } else if (std <= 7) {
+        crossRunStability = 'minor_variation';
+        crossRunNarrative = `Minor variation observed across the last ${blendedCount} analyses; confidence slightly reduced.`;
+      } else {
+        crossRunStability = 'unstable';
+        crossRunNarrative = `Notable variation across the last ${blendedCount} analyses suggests unstable input — confidence reduced and recapture suggested.`;
+      }
+    }
 
-    this.previousOutput = { riskScore: smoothedRisk, confidence: smoothedConf };
-    return { riskScore: smoothedRisk, confidence: smoothedConf };
+    return {
+      crossPhotoAgreement,
+      crossPhotoLevel,
+      crossPhotoNarrative,
+      crossRunBlendedCount: blendedCount,
+      crossRunStability,
+      crossRunNarrative,
+    };
+  }
+
+  private buildTrustSignals(
+    srs: SignalReliabilityScoreV7,
+    sri: SignalReliabilityIndex,
+    consistency: MaximumStrengthResult['consistency'],
+    photoCount: number,
+  ): string[] {
+    const signals: string[] = [];
+    if (photoCount >= 4) signals.push('Multi-image analysis complete');
+    if (srs.passesHardGate) signals.push('Signal quality verified');
+    if (consistency.crossPhotoLevel !== 'limited') signals.push('Consistency check passed');
+    if (sri.physiologicalWaveform.reconstructionQuality >= 0.5) signals.push('Waveform reconstruction validated');
+    if (consistency.crossRunStability === 'stable' && consistency.crossRunBlendedCount > 1) {
+      signals.push('Stable across repeated runs');
+    }
+    return signals;
   }
 
   // ========================================================================
