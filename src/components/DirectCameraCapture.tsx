@@ -23,7 +23,15 @@ import {
 import { cn } from '@/lib/utils';
 import { useMultiLanguage, type SupportedLanguage } from '@/hooks/useMultiLanguage';
 import { toast } from 'sonner';
-import { ImageQualityAssessor, type QualityMetrics } from '@/utils/imageQualityAssessment';
+import {
+  ImageQualityAssessor,
+  type QualityMetrics,
+  type LiveHint,
+  buildLiveHint,
+  estimateFaceCenter,
+  computeMotion,
+  normalizeCapturedFrame,
+} from '@/utils/imageQualityAssessment';
 
 type PhotoAngle = 'frontal' | 'left-60' | 'right-60' | 'top';
 
@@ -68,12 +76,19 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const [mode, setMode] = useState<'camera' | 'upload'>('camera');
   const [liveQuality, setLiveQuality] = useState<QualityMetrics | null>(null);
+  const [liveHint, setLiveHint] = useState<LiveHint | null>(null);
+  const [autoCountdown, setAutoCountdown] = useState<number | null>(null);
+  const [retryAttempts, setRetryAttempts] = useState(0);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const qualityCanvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const qualityIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const prevFrameRef = useRef<Uint8ClampedArray | null>(null);
+  const stableTicksRef = useRef(0);
+  const countdownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastSpokenHintRef = useRef<string>('');
   
   const currentAngle = ANGLE_CONFIGS[currentAngleIndex];
   const completedCount = capturedPhotos.length;
@@ -97,6 +112,15 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
       }
       
       setStream(mediaStream);
+      setRetryAttempts(0);
+      // Auto-recover if track ends mid-session
+      mediaStream.getVideoTracks().forEach(track => {
+        track.addEventListener('ended', () => {
+          console.warn('[NEMO Camera] track ended, attempting recovery');
+          setCameraReady(false);
+          setStream(null);
+        });
+      });
     } catch (error: unknown) {
       const err = error as Error;
       console.error('[NEMO Camera]', err.name, err.message);
@@ -105,6 +129,8 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
         setCameraError('no_camera');
       } else if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
         setCameraError('permission_denied');
+      } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+        setCameraError('in_use');
       } else {
         setCameraError('general_error');
       }
@@ -154,6 +180,10 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
   useEffect(() => {
     if (!cameraReady || !videoRef.current || mode !== 'camera') {
       setLiveQuality(null);
+      setLiveHint(null);
+      setAutoCountdown(null);
+      stableTicksRef.current = 0;
+      prevFrameRef.current = null;
       return;
     }
 
@@ -168,19 +198,64 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
       if (!ctx) return;
       ctx.drawImage(video, 0, 0, 200, 150);
       const quality = ImageQualityAssessor.assessFromCanvas(canvas);
+      const frame = ctx.getImageData(0, 0, 200, 150).data;
+      const motion = computeMotion(prevFrameRef.current, frame);
+      prevFrameRef.current = new Uint8ClampedArray(frame);
+      const center = estimateFaceCenter(canvas);
+      const hint = buildLiveHint(quality, { dx: center.dx, dy: center.dy }, motion);
       setLiveQuality(quality);
+      setLiveHint(hint);
+
+      // Auto-capture stability lock: needs 3 consecutive good ticks
+      const stable = hint.code === 'ready' && quality.overall >= 65 && motion < 10;
+      if (stable) {
+        stableTicksRef.current++;
+      } else {
+        stableTicksRef.current = 0;
+        if (countdownTimerRef.current) {
+          clearTimeout(countdownTimerRef.current);
+          countdownTimerRef.current = null;
+        }
+        setAutoCountdown(null);
+      }
     };
 
     assess();
-    qualityIntervalRef.current = setInterval(assess, 1500);
+    qualityIntervalRef.current = setInterval(assess, 700);
     
     return () => {
       if (qualityIntervalRef.current) {
         clearInterval(qualityIntervalRef.current);
         qualityIntervalRef.current = null;
       }
+      if (countdownTimerRef.current) {
+        clearTimeout(countdownTimerRef.current);
+        countdownTimerRef.current = null;
+      }
     };
-  }, [cameraReady, mode]);
+  }, [cameraReady, mode, currentAngleIndex]);
+
+  // Spoken hint feedback (debounced, only when meaningful and changed)
+  useEffect(() => {
+    if (!voiceEnabled || !liveHint) return;
+    if (liveHint.severity === 'ok' || liveHint.severity === 'info') return;
+    if (lastSpokenHintRef.current === liveHint.code) return;
+    lastSpokenHintRef.current = liveHint.code;
+    const t = setTimeout(() => speak(liveHint.message), 300);
+    return () => clearTimeout(t);
+  }, [liveHint, voiceEnabled, speak]);
+
+  // Auto-recover on visibility change (tab returns)
+  useEffect(() => {
+    const onVis = () => {
+      if (document.visibilityState === 'visible' && mode === 'camera' && !stream && !cameraError && retryAttempts < 3) {
+        setRetryAttempts(a => a + 1);
+        startCamera();
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [mode, stream, cameraError, retryAttempts, startCamera]);
 
   // Initialize camera on mount
   useEffect(() => {
@@ -235,6 +310,8 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
       
       // Assess quality
       context.setTransform(1, 0, 0, 1, 0, 0);
+      // Lightweight standardization: white-balance + contrast stretch
+      try { normalizeCapturedFrame(canvas); } catch { /* non-fatal */ }
       const quality = ImageQualityAssessor.assessFromCanvas(canvas);
       
       const blob = await new Promise<Blob | null>((resolve) => {
@@ -269,8 +346,36 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
       toast.error(t('common.retry'));
     } finally {
       setIsCapturing(false);
+      stableTicksRef.current = 0;
+      setAutoCountdown(null);
     }
   }, [currentAngle, currentAngleIndex, t]);
+
+  // Auto-capture: when stable for 3 ticks (~2.1s), start a 3-2-1 countdown then snap.
+  useEffect(() => {
+    if (mode !== 'camera' || !cameraReady || isCapturing) return;
+    if (autoCountdown !== null) return;
+    if (stableTicksRef.current < 3) return;
+    setAutoCountdown(3);
+    let n = 3;
+    const tick = () => {
+      n -= 1;
+      if (n <= 0) {
+        setAutoCountdown(null);
+        capturePhoto();
+      } else {
+        setAutoCountdown(n);
+        countdownTimerRef.current = setTimeout(tick, 700);
+      }
+    };
+    countdownTimerRef.current = setTimeout(tick, 700);
+    return () => {
+      if (countdownTimerRef.current) {
+        clearTimeout(countdownTimerRef.current);
+        countdownTimerRef.current = null;
+      }
+    };
+  }, [liveHint, mode, cameraReady, isCapturing, autoCountdown, capturePhoto]);
 
   // Handle file upload
   const handleFileUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -525,6 +630,30 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
                         )}
                       </div>
                     )}
+
+                    {/* Single prioritized live hint banner */}
+                    {liveHint && (
+                      <div className="absolute bottom-16 left-3 right-3 flex justify-center">
+                        <div className={cn(
+                          "px-4 py-2 rounded-full text-sm font-medium shadow-lg backdrop-blur-sm",
+                          liveHint.severity === 'ok' && "bg-emerald-500/90 text-white",
+                          liveHint.severity === 'info' && "bg-blue-500/90 text-white",
+                          liveHint.severity === 'warning' && "bg-amber-500/95 text-white",
+                          liveHint.severity === 'error' && "bg-red-500/95 text-white",
+                        )}>
+                          {liveHint.message}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Auto-capture countdown */}
+                    {autoCountdown !== null && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="bg-black/60 text-white text-7xl font-bold w-32 h-32 rounded-full flex items-center justify-center animate-pulse">
+                          {autoCountdown}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </>
@@ -534,9 +663,14 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
                 <p className="text-sm text-center mb-4">
                   {cameraError === 'no_camera' && 'No camera found. Use the buttons below.'}
                   {cameraError === 'permission_denied' && 'Camera permission denied. Please allow in browser settings.'}
+                  {cameraError === 'in_use' && 'Camera in use by another app. Close other apps and retry.'}
                   {cameraError === 'general_error' && 'Camera unavailable. Use upload instead.'}
                 </p>
                 <div className="flex gap-2">
+                  <Button variant="default" onClick={() => { setCameraError(null); setMode('camera'); startCamera(); }}>
+                    <RotateCw className="h-4 w-4 mr-2" />
+                    Retry
+                  </Button>
                   <Button variant="secondary" onClick={triggerNativeCamera}>
                     <Camera className="h-4 w-4 mr-2" />
                     {t('analysis.capturePhoto')}
