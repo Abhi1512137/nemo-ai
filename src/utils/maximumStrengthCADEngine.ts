@@ -247,6 +247,16 @@ export interface MaximumStrengthResult {
   }[];
   reliabilityScore: number;
   reliabilityLevel: 'high' | 'moderate' | 'limited' | 'insufficient';
+  // v7.1: Cross-run + inter-photo consistency disclosure
+  consistency: {
+    crossPhotoAgreement: number;        // 0..1 derived from PVSI cross-region + window agreement
+    crossPhotoLevel: 'high' | 'moderate' | 'limited';
+    crossPhotoNarrative: string;        // human-readable
+    crossRunBlendedCount: number;       // how many prior runs blended in
+    crossRunStability: 'stable' | 'minor_variation' | 'unstable';
+    crossRunNarrative: string;
+  };
+  trustSignals: string[];               // short, neutral chips for the results page
   processingTimeMs: number;
   engineVersion: string;
   disclaimer: string;
