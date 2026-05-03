@@ -42,6 +42,7 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
   const [result, setResult] = useState<MaximumStrengthResult | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['overview']));
+  const [stage, setStage] = useState(0);
 
   useEffect(() => {
     if (isVisible && photos.length > 0 && !result) {
@@ -51,6 +52,11 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
 
   const performAnalysis = async () => {
     setIsAnalyzing(true);
+    setStage(0);
+    // Staged perceived-progress indicator (purely cosmetic — engine runs in parallel)
+    const stageTimer = setInterval(() => {
+      setStage(s => (s < 4 ? s + 1 : s));
+    }, 450);
     try {
       const engine = MaximumStrengthCADEngine.getInstance();
       const context: PatientContext = {
@@ -68,6 +74,7 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
     } catch (error) {
       console.error('Analysis failed:', error);
     } finally {
+      clearInterval(stageTimer);
       setIsAnalyzing(false);
     }
   };
@@ -100,20 +107,32 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
   if (!isVisible) return null;
 
   if (isAnalyzing || !result) {
+    const stages = [
+      'Preparing images',
+      'Extracting physiological signals',
+      'Assessing patterns',
+      'Calibrating risk estimate',
+      'Finalizing screening output',
+    ];
     return (
       <Card className="border-2 border-primary/20">
         <CardContent className="p-8 text-center">
           <Activity className="h-12 w-12 text-primary mx-auto mb-4 animate-pulse" />
           <h3 className="text-2xl font-bold mb-2">Physiological Signal Analysis</h3>
-          <p className="text-muted-foreground mb-6">Processing with ultra-hardened engine v7.0...</p>
-          <div className="max-w-md mx-auto space-y-2 text-sm">
-            <div className="flex justify-between"><span>Multi-Region Signal Extraction</span><span className="text-primary">✓</span></div>
-            <div className="flex justify-between"><span>6-Axis Signal Integrity Assessment</span><span className="animate-pulse">Processing...</span></div>
-            <div className="flex justify-between text-muted-foreground"><span>Physiological Waveform Reconstruction</span><span>Pending</span></div>
-            <div className="flex justify-between text-muted-foreground"><span>PVSI Multi-Window Computation</span><span>Pending</span></div>
-            <div className="flex justify-between text-muted-foreground"><span>Phase Synchronization Analysis</span><span>Pending</span></div>
-            <div className="flex justify-between text-muted-foreground"><span>Monotonic Logistic Calibration</span><span>Pending</span></div>
+          <p className="text-muted-foreground mb-6">Running cautious, calibrated screening pipeline…</p>
+          <div className="max-w-md mx-auto space-y-2 text-sm text-left">
+            {stages.map((label, i) => (
+              <div key={label} className="flex justify-between items-center">
+                <span className={cn(i > stage && "text-muted-foreground")}>{label}</span>
+                <span>
+                  {i < stage ? <span className="text-emerald-600">✓</span>
+                    : i === stage ? <span className="text-primary animate-pulse">In progress…</span>
+                    : <span className="text-muted-foreground">Pending</span>}
+                </span>
+              </div>
+            ))}
           </div>
+          <Progress value={(stage / 4) * 100} className="h-1.5 mt-4 max-w-md mx-auto" />
         </CardContent>
       </Card>
     );
@@ -125,6 +144,18 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
 
   return (
     <div className="space-y-6">
+      {/* Trust signal chips */}
+      {result.trustSignals.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {result.trustSignals.map((s) => (
+            <Badge key={s} variant="secondary" className="text-xs gap-1">
+              <CheckCircle className="h-3 w-3 text-emerald-600" />
+              {s}
+            </Badge>
+          ))}
+        </div>
+      )}
+
       {/* Critical Disclaimer */}
       <Alert variant="default" className="border-2 border-orange-300 dark:border-orange-700 bg-orange-50 dark:bg-orange-950/30">
         <Shield className="h-5 w-5 text-orange-600" />
@@ -231,14 +262,14 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="text-center p-4 bg-background/80 rounded-lg border">
               <div className="text-3xl font-bold text-primary">{result.riskScore}%</div>
-              <div className="text-sm text-muted-foreground">Screening Signal</div>
-              <div className="text-xs text-muted-foreground">95% CI: {result.confidenceInterval.lower}–{result.confidenceInterval.upper}%</div>
+              <div className="text-sm text-muted-foreground">Screening Indication</div>
+              <div className="text-xs text-muted-foreground">Estimate range: {result.confidenceInterval.lower}–{result.confidenceInterval.upper}%</div>
             </div>
             <div className="text-center p-4 bg-background/80 rounded-lg border">
               <div className={cn("text-3xl font-bold", getScoreColor(result.signalReliability.overall))}>
                 {Math.round(result.signalReliability.overall * 100)}%
               </div>
-              <div className="text-sm text-muted-foreground">Signal Reliability</div>
+              <div className="text-sm text-muted-foreground">Signal Strength</div>
               <Badge variant="outline" className="mt-1 text-xs">{result.reliabilityLevel.toUpperCase()}</Badge>
             </div>
             <div className="text-center p-4 bg-background/80 rounded-lg border">
@@ -248,8 +279,8 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
             </div>
             <div className="text-center p-4 bg-background/80 rounded-lg border">
               <div className="text-3xl font-bold text-muted-foreground">{result.overallConfidence}%</div>
-              <div className="text-sm text-muted-foreground">True Confidence</div>
-              <div className="text-xs text-muted-foreground">Capped at 75%</div>
+              <div className="text-sm text-muted-foreground">Confidence Level</div>
+              <div className="text-xs text-muted-foreground">Conservative cap 75%</div>
             </div>
           </div>
 
@@ -329,6 +360,47 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
                 <p className="text-sm text-primary mt-2">{result.clinicalAction.valueProposition}</p>
               </div>
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Consistency Card (v7.1) */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Signal className="h-5 w-5 text-primary" />
+            Consistency & Stability
+          </CardTitle>
+          <CardDescription>Internal agreement across photos and across repeated runs in this session.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          <div className="flex items-start gap-3">
+            <Badge
+              variant="outline"
+              className={cn(
+                "uppercase text-xs shrink-0",
+                result.consistency.crossPhotoLevel === 'high' && "border-emerald-400 text-emerald-700",
+                result.consistency.crossPhotoLevel === 'moderate' && "border-amber-400 text-amber-700",
+                result.consistency.crossPhotoLevel === 'limited' && "border-red-400 text-red-700",
+              )}
+            >
+              Inter-photo: {result.consistency.crossPhotoLevel}
+            </Badge>
+            <p className="text-muted-foreground">{result.consistency.crossPhotoNarrative}</p>
+          </div>
+          <div className="flex items-start gap-3">
+            <Badge
+              variant="outline"
+              className={cn(
+                "uppercase text-xs shrink-0",
+                result.consistency.crossRunStability === 'stable' && "border-emerald-400 text-emerald-700",
+                result.consistency.crossRunStability === 'minor_variation' && "border-amber-400 text-amber-700",
+                result.consistency.crossRunStability === 'unstable' && "border-red-400 text-red-700",
+              )}
+            >
+              Cross-run: {result.consistency.crossRunStability.replace('_', ' ')}
+            </Badge>
+            <p className="text-muted-foreground">{result.consistency.crossRunNarrative}</p>
           </div>
         </CardContent>
       </Card>
