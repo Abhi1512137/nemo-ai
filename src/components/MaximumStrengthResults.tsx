@@ -364,6 +364,47 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
         </CardContent>
       </Card>
 
+      {/* Consistency Card (v7.1) */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Signal className="h-5 w-5 text-primary" />
+            Consistency & Stability
+          </CardTitle>
+          <CardDescription>Internal agreement across photos and across repeated runs in this session.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          <div className="flex items-start gap-3">
+            <Badge
+              variant="outline"
+              className={cn(
+                "uppercase text-xs shrink-0",
+                result.consistency.crossPhotoLevel === 'high' && "border-emerald-400 text-emerald-700",
+                result.consistency.crossPhotoLevel === 'moderate' && "border-amber-400 text-amber-700",
+                result.consistency.crossPhotoLevel === 'limited' && "border-red-400 text-red-700",
+              )}
+            >
+              Inter-photo: {result.consistency.crossPhotoLevel}
+            </Badge>
+            <p className="text-muted-foreground">{result.consistency.crossPhotoNarrative}</p>
+          </div>
+          <div className="flex items-start gap-3">
+            <Badge
+              variant="outline"
+              className={cn(
+                "uppercase text-xs shrink-0",
+                result.consistency.crossRunStability === 'stable' && "border-emerald-400 text-emerald-700",
+                result.consistency.crossRunStability === 'minor_variation' && "border-amber-400 text-amber-700",
+                result.consistency.crossRunStability === 'unstable' && "border-red-400 text-red-700",
+              )}
+            >
+              Cross-run: {result.consistency.crossRunStability.replace('_', ' ')}
+            </Badge>
+            <p className="text-muted-foreground">{result.consistency.crossRunNarrative}</p>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Tabbed Detailed Analysis */}
       <Tabs defaultValue="biomarkers" className="space-y-4">
         <TabsList className="grid w-full grid-cols-4">
