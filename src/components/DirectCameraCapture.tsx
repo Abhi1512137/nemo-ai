@@ -630,6 +630,30 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
                         )}
                       </div>
                     )}
+
+                    {/* Single prioritized live hint banner */}
+                    {liveHint && (
+                      <div className="absolute bottom-16 left-3 right-3 flex justify-center">
+                        <div className={cn(
+                          "px-4 py-2 rounded-full text-sm font-medium shadow-lg backdrop-blur-sm",
+                          liveHint.severity === 'ok' && "bg-emerald-500/90 text-white",
+                          liveHint.severity === 'info' && "bg-blue-500/90 text-white",
+                          liveHint.severity === 'warning' && "bg-amber-500/95 text-white",
+                          liveHint.severity === 'error' && "bg-red-500/95 text-white",
+                        )}>
+                          {liveHint.message}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Auto-capture countdown */}
+                    {autoCountdown !== null && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="bg-black/60 text-white text-7xl font-bold w-32 h-32 rounded-full flex items-center justify-center animate-pulse">
+                          {autoCountdown}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </>
@@ -639,9 +663,14 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
                 <p className="text-sm text-center mb-4">
                   {cameraError === 'no_camera' && 'No camera found. Use the buttons below.'}
                   {cameraError === 'permission_denied' && 'Camera permission denied. Please allow in browser settings.'}
+                  {cameraError === 'in_use' && 'Camera in use by another app. Close other apps and retry.'}
                   {cameraError === 'general_error' && 'Camera unavailable. Use upload instead.'}
                 </p>
                 <div className="flex gap-2">
+                  <Button variant="default" onClick={() => { setCameraError(null); setMode('camera'); startCamera(); }}>
+                    <RotateCw className="h-4 w-4 mr-2" />
+                    Retry
+                  </Button>
                   <Button variant="secondary" onClick={triggerNativeCamera}>
                     <Camera className="h-4 w-4 mr-2" />
                     {t('analysis.capturePhoto')}
