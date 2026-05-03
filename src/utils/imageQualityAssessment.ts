@@ -22,6 +22,171 @@ export interface QualityMetrics {
   suggestions: string[];
 }
 
+/**
+ * Single, prioritized actionable hint to display live to the user.
+ * Order of priority: face presence > lighting > sharpness > framing > centering.
+ */
+export type LiveHintCode =
+  | 'no_face'
+  | 'too_dark'
+  | 'too_bright'
+  | 'uneven_light'
+  | 'blurry'
+  | 'too_far'
+  | 'too_close'
+  | 'off_center_left'
+  | 'off_center_right'
+  | 'off_center_up'
+  | 'off_center_down'
+  | 'hold_still'
+  | 'ready';
+
+export interface LiveHint {
+  code: LiveHintCode;
+  message: string;
+  severity: 'ok' | 'info' | 'warning' | 'error';
+}
+
+/**
+ * Build the single most important hint to show to the user right now.
+ * Hints are intentionally short and actionable.
+ */
+export function buildLiveHint(
+  q: QualityMetrics,
+  centerOffset?: { dx: number; dy: number },
+  motion?: number
+): LiveHint {
+  if (q.faceSize.status === 'too_small' && q.faceSize.score < 30) {
+    return { code: 'no_face', message: 'Position your face in the frame', severity: 'error' };
+  }
+  if (q.brightness.status === 'too_dark') {
+    return { code: 'too_dark', message: 'Move to brighter light', severity: 'warning' };
+  }
+  if (q.brightness.status === 'too_bright') {
+    return { code: 'too_bright', message: 'Reduce direct light', severity: 'warning' };
+  }
+  if (q.lighting.status === 'uneven') {
+    return { code: 'uneven_light', message: 'Face the light evenly', severity: 'warning' };
+  }
+  if (q.sharpness.status === 'blurry') {
+    return { code: 'blurry', message: 'Hold steady — image is blurry', severity: 'warning' };
+  }
+  if (motion !== undefined && motion > 14) {
+    return { code: 'hold_still', message: 'Hold still', severity: 'info' };
+  }
+  if (q.faceSize.status === 'too_small') {
+    return { code: 'too_far', message: 'Move closer', severity: 'info' };
+  }
+  if (q.faceSize.status === 'too_large') {
+    return { code: 'too_close', message: 'Move slightly back', severity: 'info' };
+  }
+  if (centerOffset) {
+    const { dx, dy } = centerOffset;
+    if (Math.abs(dx) > 0.18 || Math.abs(dy) > 0.18) {
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        return dx > 0
+          ? { code: 'off_center_left', message: 'Move slightly left', severity: 'info' }
+          : { code: 'off_center_right', message: 'Move slightly right', severity: 'info' };
+      }
+      return dy > 0
+        ? { code: 'off_center_up', message: 'Move slightly up', severity: 'info' }
+        : { code: 'off_center_down', message: 'Move slightly down', severity: 'info' };
+    }
+  }
+  return { code: 'ready', message: 'Looks good — hold steady', severity: 'ok' };
+}
+
+/**
+ * Estimate the centroid of skin-tone pixels to derive face centering offset.
+ * Returns dx, dy in normalized coords (-0.5..0.5). 0,0 = centered.
+ */
+export function estimateFaceCenter(canvas: HTMLCanvasElement): { dx: number; dy: number; coverage: number } {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return { dx: 0, dy: 0, coverage: 0 };
+  const { width, height } = canvas;
+  const data = ctx.getImageData(0, 0, width, height).data;
+  let sx = 0, sy = 0, n = 0;
+  for (let y = 0; y < height; y += 4) {
+    for (let x = 0; x < width; x += 4) {
+      const i = (y * width + x) * 4;
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      if (r > 50 && g > 30 && b > 15 && r > g && r > b && r - b > 15 && Math.abs(r - g) > 10) {
+        sx += x; sy += y; n++;
+      }
+    }
+  }
+  if (n < 30) return { dx: 0, dy: 0, coverage: 0 };
+  const cx = sx / n, cy = sy / n;
+  return {
+    dx: cx / width - 0.5,
+    dy: cy / height - 0.5,
+    coverage: n / ((width / 4) * (height / 4)),
+  };
+}
+
+/**
+ * Compute a simple inter-frame motion score from two grayscale samples.
+ * Both buffers must be the same length. Higher = more motion.
+ */
+export function computeMotion(prev: Uint8ClampedArray | null, curr: Uint8ClampedArray): number {
+  if (!prev || prev.length !== curr.length) return 0;
+  let sum = 0;
+  const step = 4; // sub-sample
+  let count = 0;
+  for (let i = 0; i < curr.length; i += 4 * step) {
+    const gp = prev[i] * 0.299 + prev[i + 1] * 0.587 + prev[i + 2] * 0.114;
+    const gc = curr[i] * 0.299 + curr[i + 1] * 0.587 + curr[i + 2] * 0.114;
+    sum += Math.abs(gp - gc);
+    count++;
+  }
+  return count > 0 ? sum / count : 0;
+}
+
+/**
+ * Lightweight white-balance + contrast normalization on the canvas in place.
+ * Used as a preprocessing step on the captured frame before downstream analysis.
+ */
+export function normalizeCapturedFrame(canvas: HTMLCanvasElement): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const { width, height } = canvas;
+  const img = ctx.getImageData(0, 0, width, height);
+  const d = img.data;
+  // Gray-world white balance
+  let sr = 0, sg = 0, sb = 0, n = 0;
+  for (let i = 0; i < d.length; i += 16) {
+    sr += d[i]; sg += d[i + 1]; sb += d[i + 2]; n++;
+  }
+  const ar = sr / n, ag = sg / n, ab = sb / n;
+  const avg = (ar + ag + ab) / 3;
+  const kr = avg / Math.max(1, ar);
+  const kg = avg / Math.max(1, ag);
+  const kb = avg / Math.max(1, ab);
+  // Find percentile clip values for contrast stretch
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < d.length; i += 4) {
+    const y = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) | 0;
+    hist[y]++;
+  }
+  const total = d.length / 4;
+  const lowT = total * 0.01, highT = total * 0.99;
+  let acc = 0, lo = 0, hi = 255;
+  for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= lowT) { lo = i; break; } }
+  acc = 0;
+  for (let i = 255; i >= 0; i--) { acc += hist[i]; if (acc >= total - highT) { hi = i; break; } }
+  const range = Math.max(1, hi - lo);
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i] * kr, g = d[i + 1] * kg, b = d[i + 2] * kb;
+    r = ((r - lo) / range) * 255;
+    g = ((g - lo) / range) * 255;
+    b = ((b - lo) / range) * 255;
+    d[i] = Math.max(0, Math.min(255, r));
+    d[i + 1] = Math.max(0, Math.min(255, g));
+    d[i + 2] = Math.max(0, Math.min(255, b));
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
 export class ImageQualityAssessor {
   /**
    * Assess image quality from a canvas or video frame.
