@@ -187,7 +187,7 @@ export const UltraAdvancedResults = ({ photos, isVisible, patientData }: UltraAd
               <Brain className="h-16 w-16 text-primary animate-pulse" />
               <Cpu className="h-6 w-6 text-primary/60 absolute -bottom-1 -right-1 animate-spin" style={{ animationDuration: '3s' }} />
             </div>
-            <h3 className="text-2xl font-bold mt-4 mb-2">NEMO-AI Ultra Analysis</h3>
+            <h3 className="text-2xl font-bold mt-4 mb-2">Dhadkan AI Ultra Analysis</h3>
             <p className="text-muted-foreground">
               Deep cardiovascular phenotyping in progress...
             </p>
@@ -246,7 +246,7 @@ export const UltraAdvancedResults = ({ photos, isVisible, patientData }: UltraAd
                 <Heart className="h-10 w-10 text-primary" />
               </div>
               <div>
-                <CardTitle className="text-2xl">NEMO-AI Ultra Screening</CardTitle>
+                <CardTitle className="text-2xl">Dhadkan AI Ultra Screening</CardTitle>
                 <CardDescription className="text-sm mt-1">
                   Deep cardiovascular phenotyping complete
                 </CardDescription>

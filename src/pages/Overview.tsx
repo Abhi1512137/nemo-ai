@@ -135,7 +135,7 @@ export const Overview = ({ onNavigate }: OverviewProps) => {
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold mb-4">Screen → Stratify → Refer</h2>
               <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-                NEMO-AI provides a low-cost, first-pass screening layer to prioritize 
+                Dhadkan AI provides a low-cost, first-pass screening layer to prioritize 
                 individuals for confirmatory cardiovascular assessment.
               </p>
             </div>
@@ -234,7 +234,7 @@ export const Overview = ({ onNavigate }: OverviewProps) => {
         </div>
       </section>
 
-      {/* What NEMO-AI Is and Is NOT */}
+      {/* What Dhadkan AI Is and Is NOT */}
       <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
@@ -244,7 +244,7 @@ export const Overview = ({ onNavigate }: OverviewProps) => {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-green-700 dark:text-green-300">
                     <CheckCircle className="h-6 w-6" />
-                    What NEMO-AI Is
+                    What Dhadkan AI Is
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -276,7 +276,7 @@ export const Overview = ({ onNavigate }: OverviewProps) => {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-red-700 dark:text-red-300">
                     <XCircle className="h-6 w-6" />
-                    What NEMO-AI is NOT
+                    What Dhadkan AI is NOT
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -317,7 +317,7 @@ export const Overview = ({ onNavigate }: OverviewProps) => {
               </div>
               <h2 className="text-3xl font-bold mb-4">Why India First?</h2>
               <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-                NEMO-AI is designed for deployment in resource-limited settings where traditional 
+                Dhadkan AI is designed for deployment in resource-limited settings where traditional 
                 cardiac diagnostics are unavailable or unaffordable.
               </p>
             </div>
@@ -359,7 +359,7 @@ export const Overview = ({ onNavigate }: OverviewProps) => {
               <div className="flex flex-col md:flex-row items-start md:items-center gap-4 text-sm">
                 <div className="flex items-center gap-2 bg-background px-4 py-2 rounded-lg">
                   <Badge>Stage 0</Badge>
-                  <span>NEMO-AI Screening (ASHA/CHW)</span>
+                  <span>Dhadkan AI Screening (ASHA/CHW)</span>
                 </div>
                 <ArrowRight className="hidden md:block h-5 w-5 text-muted-foreground" />
                 <div className="flex items-center gap-2 bg-background px-4 py-2 rounded-lg">
@@ -386,7 +386,7 @@ export const Overview = ({ onNavigate }: OverviewProps) => {
               Conservative by Design. Impactful at Scale.
             </h2>
             <p className="text-lg text-muted-foreground mb-8">
-              NEMO-AI prioritizes safety and transparency. Every limitation is disclosed. 
+              Dhadkan AI prioritizes safety and transparency. Every limitation is disclosed. 
               Every uncertainty is quantified. The goal is not to diagnose—it's to ensure 
               no one who needs testing goes unscreened.
             </p>

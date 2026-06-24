@@ -16,10 +16,10 @@ export default defineConfig(({ mode }) => ({
     componentTagger(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'robots.txt', 'nemo-ai-logo.png'],
+      includeAssets: ['favicon.ico', 'robots.txt', 'dhadkan ai-logo.png'],
       manifest: {
-        name: 'Nemo AI - CAD Detection',
-        short_name: 'Nemo AI',
+        name: 'Dhadkan AI - CAD Detection',
+        short_name: 'Dhadkan AI',
         description: 'Revolutionary AI-powered CAD detection using facial photographs',
         theme_color: '#0EA5E9',
         background_color: '#ffffff',
@@ -27,13 +27,13 @@ export default defineConfig(({ mode }) => ({
         orientation: 'portrait',
         icons: [
           {
-            src: '/nemo-ai-logo.png',
+            src: '/dhadkan ai-logo.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any maskable'
           },
           {
-            src: '/nemo-ai-logo.png',
+            src: '/dhadkan ai-logo.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any maskable'

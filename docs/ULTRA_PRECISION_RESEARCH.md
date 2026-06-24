@@ -351,4 +351,4 @@ The ultra-precision CAD analysis engine represents the culmination of cutting-ed
 5. **Fair**: Validated across demographics
 6. **Regulatory-Ready**: FDA/EU pathway prepared
 
-This breakthrough positions Nemo AI as the global leader in precision cardiac risk assessment through facial analysis, with clear pathways to clinical deployment and regulatory approval.
+This breakthrough positions Dhadkan AI as the global leader in precision cardiac risk assessment through facial analysis, with clear pathways to clinical deployment and regulatory approval.

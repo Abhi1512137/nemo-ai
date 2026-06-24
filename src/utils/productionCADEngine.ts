@@ -1,5 +1,5 @@
 /**
- * NEMO-AI Production CAD Engine v5.0
+ * Dhadkan AI Production CAD Engine v5.0
  * 
  * Production-grade non-invasive CAD screening engine with:
  * - DINOv2 / ViT-Large backbone
@@ -186,7 +186,7 @@ export class ProductionCADEngine {
   }
 
   private async initializeEngine(): Promise<void> {
-    console.log('🚀 NEMO-AI Production Engine v5.0 initializing...');
+    console.log('🚀 Dhadkan AI Production Engine v5.0 initializing...');
     
     // Detect device capabilities
     this.deviceCapabilities = await this.detectDeviceCapabilities();
@@ -917,7 +917,7 @@ export class ProductionCADEngine {
           'Primary care follow-up in 1-3 months',
           'Lifestyle modification counseling',
           'Consider statin therapy based on risk factors',
-          'Repeat NEMO-AI screening in 6 months'
+          'Repeat Dhadkan AI screening in 6 months'
         ],
         referralType: 'primary-care'
       };
