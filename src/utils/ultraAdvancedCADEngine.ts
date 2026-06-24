@@ -1,5 +1,5 @@
 /**
- * NEMO-AI Ultra-Advanced CAD Engine v4.0 — MAXIMUM INTELLIGENCE
+ * Dhadkan AI Ultra-Advanced CAD Engine v4.0 — MAXIMUM INTELLIGENCE
  * 
  * A non-invasive cardiovascular deep-phenotyping and screening system leveraging:
  * - DINOv2 self-supervised foundation model backbone
@@ -259,7 +259,7 @@ export interface PatientContext {
 }
 
 // ============================================================================
-// NEMO-AI ULTRA-ADVANCED ENGINE v4.0
+// Dhadkan AI ULTRA-ADVANCED ENGINE v4.0
 // ============================================================================
 
 export class UltraAdvancedCADEngine {
@@ -998,7 +998,7 @@ export class UltraAdvancedCADEngine {
           'BMI and waist circumference'
         ],
         escalationCriteria: 'Any cardiovascular symptoms, significant weight gain, or family CAD event warrants re-evaluation.',
-        referralPathway: 'Primary care wellness visit → Repeat NEMO-AI in 12 months',
+        referralPathway: 'Primary care wellness visit → Repeat Dhadkan AI in 12 months',
         costEfficiencyNote: 'Lifestyle intervention at this stage can reverse 30-40% of CAD progression.'
       };
     }

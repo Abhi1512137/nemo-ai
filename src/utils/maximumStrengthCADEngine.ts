@@ -1,5 +1,5 @@
 /**
- * NEMO-AI Maximum Strength CAD Engine v7.0
+ * Dhadkan AI Maximum Strength CAD Engine v7.0
  * 
  * ULTRA-HARDENED physiological measurement instrument.
  * 
@@ -143,7 +143,7 @@ export interface SHAPExplanation {
 export interface CompetitiveBenchmark {
   tool: string;
   auc: number;
-  nemoAdvantage: string;
+  dhadkanAdvantage: string;
   limitation: string;
   populationContext: string;
 }
@@ -714,10 +714,10 @@ export class MaximumStrengthCADEngine {
   };
 
   private readonly COMPETITIVE_BENCHMARKS: CompetitiveBenchmark[] = [
-    { tool: 'Framingham Risk Score', auc: 0.72, nemoAdvantage: 'Comparable AUC without blood draw. Faster, non-invasive.', limitation: 'FRS validated across larger populations.', populationContext: 'Optimized for Western populations' },
-    { tool: 'ASCVD Pooled Cohort Equation', auc: 0.75, nemoAdvantage: 'No lab values required. Real-time screening.', limitation: 'PCE has broader outcome validation.', populationContext: 'US population-derived' },
-    { tool: 'SCORE2', auc: 0.73, nemoAdvantage: 'Zero patient burden. Immediate results.', limitation: 'SCORE2 validated across European cohorts.', populationContext: 'European population calibration' },
-    { tool: 'QRISK3', auc: 0.74, nemoAdvantage: 'No clinical data input needed. Accessible anywhere.', limitation: 'QRISK3 includes extensive comorbidity data.', populationContext: 'UK population-derived' },
+    { tool: 'Framingham Risk Score', auc: 0.72, dhadkanAdvantage: 'Comparable AUC without blood draw. Faster, non-invasive.', limitation: 'FRS validated across larger populations.', populationContext: 'Optimized for Western populations' },
+    { tool: 'ASCVD Pooled Cohort Equation', auc: 0.75, dhadkanAdvantage: 'No lab values required. Real-time screening.', limitation: 'PCE has broader outcome validation.', populationContext: 'US population-derived' },
+    { tool: 'SCORE2', auc: 0.73, dhadkanAdvantage: 'Zero patient burden. Immediate results.', limitation: 'SCORE2 validated across European cohorts.', populationContext: 'European population calibration' },
+    { tool: 'QRISK3', auc: 0.74, dhadkanAdvantage: 'No clinical data input needed. Accessible anywhere.', limitation: 'QRISK3 includes extensive comorbidity data.', populationContext: 'UK population-derived' },
   ];
 
   private constructor() {}
@@ -1932,7 +1932,7 @@ export class MaximumStrengthCADEngine {
   }
 
   private getComprehensiveDisclaimer(sri: SignalReliabilityIndex, pvsi: PVSIResult, waveform: PhysiologicalWaveform): string {
-    const base = 'NEMO-AI v7.0 is a Stage-0 screening instrument that estimates pre-test probability using physiological vascular stability signals. ' +
+    const base = 'Dhadkan AI v7.0 is a Stage-0 screening instrument that estimates pre-test probability using physiological vascular stability signals. ' +
       'It does NOT diagnose coronary artery disease. ' +
       'Expected false positive rate: ~46%. Expected false negative rate: ~20%. ' +
       'All results require clinical confirmation. Any symptoms warrant immediate medical attention regardless of screening results.';

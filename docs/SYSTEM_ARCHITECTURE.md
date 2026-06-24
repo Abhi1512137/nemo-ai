@@ -1,11 +1,11 @@
-# NEMO-AI System Architecture v5.0
+# Dhadkan AI System Architecture v5.0
 ## Production-Grade Non-Invasive CAD Screening Engine
 
 ---
 
 ## Executive Summary
 
-NEMO-AI is a multimodal (face + tongue + optional depth/spectral proxies + minimal metadata) screening engine that outputs probabilistic CAD risk bands, vessel-specific probabilities (LAD, LCX, RCA), and longitudinal converter alerts. Designed for edge-first, India-first, ASHA/decentralized deployment.
+Dhadkan AI is a multimodal (face + tongue + optional depth/spectral proxies + minimal metadata) screening engine that outputs probabilistic CAD risk bands, vessel-specific probabilities (LAD, LCX, RCA), and longitudinal converter alerts. Designed for edge-first, India-first, ASHA/decentralized deployment.
 
 ---
 
@@ -28,7 +28,7 @@ NEMO-AI is a multimodal (face + tongue + optional depth/spectral proxies + minim
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────────┐
-│                              NEMO-AI PRODUCTION ARCHITECTURE                         │
+│                              Dhadkan AI PRODUCTION ARCHITECTURE                         │
 └─────────────────────────────────────────────────────────────────────────────────────┘
 
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
@@ -349,7 +349,7 @@ interface EdgeDeploymentConfig {
   runtime: {
     android: 'TensorRT' | 'NNAPI';
     ios: 'CoreML';
-    fallbackModel: 'TinyNEMO';
+    fallbackModel: 'TinyDhadkan';
   };
   performance: {
     targetLatency: 25;  // ms

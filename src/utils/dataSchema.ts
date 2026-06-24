@@ -1,5 +1,5 @@
 /**
- * NEMO-AI Data Schema & Encrypted Local Store
+ * Dhadkan AI Data Schema & Encrypted Local Store
  * Production-grade data management for offline-first deployment
  * Implements encrypted IndexedDB with opportunistic sync
  */
@@ -347,7 +347,7 @@ export class EncryptedLocalStore {
     metadata: 'metadata'
   };
   
-  constructor(dbName: string = 'nemo-ai-store', dbVersion: number = 1) {
+  constructor(dbName: string = 'dhadkan ai-store', dbVersion: number = 1) {
     this.dbName = dbName;
     this.dbVersion = dbVersion;
   }

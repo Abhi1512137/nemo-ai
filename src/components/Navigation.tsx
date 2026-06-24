@@ -25,7 +25,7 @@ export const Navigation = () => {
             <Heart className="h-5 w-5 text-primary-foreground" />
           </div>
           <div>
-            <span className="font-bold text-lg">NEMO-AI</span>
+            <span className="font-bold text-lg">Dhadkan AI</span>
             <p className="text-xs text-muted-foreground hidden sm:block">CAD Risk Screening</p>
           </div>
         </Link>
@@ -64,7 +64,7 @@ export const Navigation = () => {
               <div className="bg-gradient-to-br from-primary to-primary/80 p-2 rounded-lg">
                 <Heart className="h-5 w-5 text-primary-foreground" />
               </div>
-              <span className="font-bold text-lg">NEMO-AI</span>
+              <span className="font-bold text-lg">Dhadkan AI</span>
             </div>
             <div className="flex flex-col space-y-2">
               {navItems.map((item) => {

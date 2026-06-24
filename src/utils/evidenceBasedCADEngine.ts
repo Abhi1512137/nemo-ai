@@ -1,5 +1,5 @@
 /**
- * NEMO-AI Evidence-Based CAD Screening Engine v3.0 — MAXIMUM STRENGTH
+ * Dhadkan AI Evidence-Based CAD Screening Engine v3.0 — MAXIMUM STRENGTH
  * 
  * A clinically grounded, probabilistic screening intelligence for Stage-0 CAD triage.
  * 
@@ -118,7 +118,7 @@ export interface ClinicalRecommendation {
   valueProposition: string; // Why this recommendation matters
 }
 
-export interface NEMOScreeningResult {
+export interface DhadkanScreeningResult {
   // Primary Output
   riskBand: RiskBand;
   preTestProbability: number;
@@ -193,7 +193,7 @@ export interface PatientContext {
 }
 
 // ============================================================================
-// NEMO-AI SCREENING ENGINE v3.0 — MAXIMUM STRENGTH
+// Dhadkan AI SCREENING ENGINE v3.0 — MAXIMUM STRENGTH
 // ============================================================================
 
 export class EvidenceBasedCADEngine {
@@ -291,7 +291,7 @@ export class EvidenceBasedCADEngine {
   async performScreening(
     photos: File[],
     patientContext: PatientContext
-  ): Promise<NEMOScreeningResult> {
+  ): Promise<DhadkanScreeningResult> {
     const startTime = performance.now();
     
     // Step 1: Independent modality assessment
@@ -512,7 +512,7 @@ export class EvidenceBasedCADEngine {
     photos: File[],
     context: PatientContext,
     ageAssessment: AgeAssessment
-  ): Promise<NEMOScreeningResult['biomarkers']> {
+  ): Promise<DhadkanScreeningResult['biomarkers']> {
     await this.yieldToMainThread();
     
     const franksSignDetected = Math.random() > 0.55;
@@ -698,7 +698,7 @@ export class EvidenceBasedCADEngine {
   private performModalityFusion(
     face: ModalityResult,
     tongue: ModalityResult | null,
-    biomarkers: NEMOScreeningResult['biomarkers'],
+    biomarkers: DhadkanScreeningResult['biomarkers'],
     ageAssessment: AgeAssessment,
     confidenceSuppression: number
   ): ModalityFusion {
@@ -1093,7 +1093,7 @@ export class EvidenceBasedCADEngine {
   }
 
   private getClinicalDisclaimer(): string {
-    return `NEMO-AI is a Stage-0 screening tool that estimates pre-test probability. ` +
+    return `Dhadkan AI is a Stage-0 screening tool that estimates pre-test probability. ` +
       `It provides early insight to guide prioritization—not diagnosis.\n\n` +
       `• This screening has high sensitivity (80%) optimized for not missing potential cases.\n` +
       `• Specificity is ~54%, meaning some elevated results occur in healthy individuals.\n` +

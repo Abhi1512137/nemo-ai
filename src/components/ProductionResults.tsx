@@ -458,7 +458,7 @@ export function ProductionResults({ result, onExportPDF, onShare }: ProductionRe
       <div className="text-xs text-muted-foreground text-center p-4 bg-muted/30 rounded-lg">
         <strong>Clinical Decision Support Tool</strong>
         <br />
-        NEMO-AI provides screening intelligence to support clinical decision-making. 
+        Dhadkan AI provides screening intelligence to support clinical decision-making. 
         Results should be interpreted by qualified healthcare professionals in conjunction 
         with clinical presentation, patient history, and confirmatory diagnostic tests.
       </div>
