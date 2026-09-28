@@ -27,7 +27,7 @@ import {
 import { cn } from "@/lib/utils";
 import {
   EvidenceBasedCADEngine,
-  DhadkanScreeningResult,
+  NemoScreeningResult,
   PatientContext,
   RiskBand,
   ReliabilityLevel
@@ -41,7 +41,7 @@ interface EvidenceBasedResultsProps {
 }
 
 export const EvidenceBasedResults = ({ photos, isVisible, patientData }: EvidenceBasedResultsProps) => {
-  const [result, setResult] = useState<DhadkanScreeningResult | null>(null);
+  const [result, setResult] = useState<NemoScreeningResult | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [showBiomarkerDetails, setShowBiomarkerDetails] = useState(false);
   const [showValidationDetails, setShowValidationDetails] = useState(false);

@@ -36,7 +36,7 @@ const Index = () => {
             </Badge>
             
             <h1 className="text-4xl lg:text-6xl font-bold mb-6 leading-tight">
-              <span className="text-primary">Dhadkan AI</span>
+              <span className="text-primary">NEMO AI</span>
               <br />
               <span className="text-foreground">Non-Invasive Cardiac Screening</span>
             </h1>
@@ -382,7 +382,7 @@ const Index = () => {
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="flex items-center space-x-2 mb-4 md:mb-0">
               <Heart className="h-6 w-6 text-primary" />
-              <span className="font-bold text-lg">Dhadkan AI</span>
+              <span className="font-bold text-lg">NEMO AI</span>
             </div>
             <div className="flex space-x-6 text-sm text-muted-foreground">
               <Link to="/overview" className="hover:text-foreground transition-colors">
@@ -401,7 +401,7 @@ const Index = () => {
           </div>
           <div className="mt-8 pt-8 border-t text-center text-sm text-muted-foreground">
             <p>
-              Dhadkan AI is a research tool for CAD risk stratification. 
+              NEMO AI is a research tool for CAD risk stratification. 
               It is not a diagnostic device and should not replace clinical evaluation.
             </p>
           </div>

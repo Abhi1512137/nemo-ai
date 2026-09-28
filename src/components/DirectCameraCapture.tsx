@@ -116,14 +116,14 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
       // Auto-recover if track ends mid-session
       mediaStream.getVideoTracks().forEach(track => {
         track.addEventListener('ended', () => {
-          console.warn('[Dhadkan Camera] track ended, attempting recovery');
+          console.warn('[Nemo Camera] track ended, attempting recovery');
           setCameraReady(false);
           setStream(null);
         });
       });
     } catch (error: unknown) {
       const err = error as Error;
-      console.error('[Dhadkan Camera]', err.name, err.message);
+      console.error('[Nemo Camera]', err.name, err.message);
       
       if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
         setCameraError('no_camera');
@@ -342,7 +342,7 @@ export function DirectCameraCapture({ onPhotosComplete, onCancel }: DirectCamera
         setTimeout(() => setCurrentAngleIndex(prev => prev + 1), 600);
       }
     } catch (error) {
-      console.error('[Dhadkan Capture]', error);
+      console.error('[Nemo Capture]', error);
       toast.error(t('common.retry'));
     } finally {
       setIsCapturing(false);

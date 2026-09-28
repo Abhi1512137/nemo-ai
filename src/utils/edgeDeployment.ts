@@ -1,5 +1,5 @@
 /**
- * Dhadkan AI Edge Deployment Configuration
+ * NEMO AI Edge Deployment Configuration
  * TensorRT & CoreML Quantization Pipeline
  * Production-ready edge optimization for mobile deployment
  */
@@ -298,7 +298,7 @@ export class EdgeInferenceRuntime {
       this.modelVariant = await selector.selectOptimalVariant();
     }
     
-    console.log(`Initializing Dhadkan AI Edge Runtime with ${this.modelVariant} variant`);
+    console.log(`Initializing NEMO AI Edge Runtime with ${this.modelVariant} variant`);
     
     // Simulate model loading
     await this.loadModel();
@@ -419,7 +419,7 @@ export interface ScreeningRecord {
 }
 
 export class OfflineSyncManager {
-  private dbName = 'dhadkan ai-offline';
+  private dbName = 'nemo-ai-offline';
   private storeName = 'screenings';
   private db: IDBDatabase | null = null;
   

@@ -1,5 +1,5 @@
 /**
- * Dhadkan AI Screening Results Display v7.0
+ * NEMO AI Screening Results Display v7.0
  * 
  * Ultra-hardened physiological measurement instrument output.
  * 
@@ -571,7 +571,7 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
                   <span className="font-semibold">{bench.tool}</span>
                   <Badge variant="outline">AUC {bench.auc}</Badge>
                 </div>
-                <p className="text-sm text-emerald-600 dark:text-emerald-400">✓ {bench.dhadkanAdvantage}</p>
+                <p className="text-sm text-emerald-600 dark:text-emerald-400">✓ {bench.nemoAdvantage}</p>
                 <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">⚠ {bench.limitation}</p>
                 <p className="text-xs text-muted-foreground mt-1">{bench.populationContext}</p>
               </div>
@@ -620,7 +620,7 @@ export const MaximumStrengthResults = ({ photos, isVisible, patientData }: Maxim
             </div>
             <p className="text-sm text-muted-foreground">{result.validationMetrics.studyReference}</p>
             <p className="text-xs text-muted-foreground mt-1">Cohort: {result.validationMetrics.validationCohort}</p>
-            <p className="text-xs text-amber-600 mt-2">Note: Validation data is from the Lin et al. study. Dhadkan AI's prototype has not been independently validated on a clinical dataset.</p>
+            <p className="text-xs text-amber-600 mt-2">Note: Validation data is from the Lin et al. study. NEMO AI's prototype has not been independently validated on a clinical dataset.</p>
           </CardContent>
         )}
       </Card>

@@ -144,29 +144,29 @@ export const Evidence = () => {
     {
       tool: "Framingham Risk Score",
       auc: "0.70-0.75",
-      dhadkanAdvantage: "Comparable AUC without blood draw, BP measurement, or clinical input. Zero patient burden.",
-      dhadkanLimitation: "FRS validated across larger, more diverse populations with longer follow-up.",
+      nemoAdvantage: "Comparable AUC without blood draw, BP measurement, or clinical input. Zero patient burden.",
+      nemoLimitation: "FRS validated across larger, more diverse populations with longer follow-up.",
       population: "Western populations, primarily Caucasian"
     },
     {
       tool: "ASCVD Pooled Cohort Equation",
       auc: "0.71-0.77",
-      dhadkanAdvantage: "No laboratory values required. Real-time screening without appointment.",
-      dhadkanLimitation: "PCE has broader 10-year event outcome validation.",
+      nemoAdvantage: "No laboratory values required. Real-time screening without appointment.",
+      nemoLimitation: "PCE has broader 10-year event outcome validation.",
       population: "US population (multi-ethnic)"
     },
     {
       tool: "SCORE2 / SCORE2-OP",
       auc: "0.71-0.76",
-      dhadkanAdvantage: "Zero data entry required. Accessible in resource-limited settings.",
-      dhadkanLimitation: "SCORE2 calibrated for European populations with extensive validation.",
+      nemoAdvantage: "Zero data entry required. Accessible in resource-limited settings.",
+      nemoLimitation: "SCORE2 calibrated for European populations with extensive validation.",
       population: "European population calibration"
     },
     {
       tool: "QRISK3",
       auc: "0.72-0.77",
-      dhadkanAdvantage: "No clinical data, comorbidity, or medication input needed.",
-      dhadkanLimitation: "QRISK3 includes 21 risk factors with comprehensive comorbidity modeling.",
+      nemoAdvantage: "No clinical data, comorbidity, or medication input needed.",
+      nemoLimitation: "QRISK3 includes 21 risk factors with comprehensive comorbidity modeling.",
       population: "UK population-derived"
     }
   ];
@@ -230,7 +230,7 @@ export const Evidence = () => {
             Scientific Evidence & Limitations
           </h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Complete transparency about what Dhadkan AI can and cannot do. 
+            Complete transparency about what NEMO AI can and cannot do. 
             Every claim is quantified. Every limitation is disclosed.
           </p>
           <Badge variant="outline" className="mt-4">
@@ -242,14 +242,14 @@ export const Evidence = () => {
         <Alert className="mb-8 border-primary/30 bg-primary/5">
           <Info className="h-5 w-5 text-primary" />
           <AlertDescription className="text-foreground">
-            <strong>Scientific Basis:</strong> Dhadkan AI's facial analysis achieves AUC 0.730 (95% CI: 0.699-0.761), 
+            <strong>Scientific Basis:</strong> NEMO AI's facial analysis achieves AUC 0.730 (95% CI: 0.699-0.761), 
             comparable to the Framingham Risk Score (AUC ~0.70-0.75). Multimodal face+tongue analysis 
             improves to AUC 0.896-0.91. These figures come directly from Lin et al., European Heart Journal, 2020 (n=5,796) 
             and subsequent validation studies.
           </AlertDescription>
         </Alert>
 
-        {/* What Dhadkan AI Is */}
+        {/* What NEMO AI Is */}
         <Card className="mb-8 border-2 border-primary/30">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -260,7 +260,7 @@ export const Evidence = () => {
           <CardContent>
             <div className="p-4 bg-primary/5 rounded-lg mb-4">
               <p className="font-medium text-center text-lg">
-                "Dhadkan AI estimates pre-test probability and prioritizes individuals for further screening. 
+                "NEMO AI estimates pre-test probability and prioritizes individuals for further screening. 
                 It does not diagnose coronary artery disease."
               </p>
             </div>
@@ -393,14 +393,14 @@ export const Evidence = () => {
               Competitive Benchmarking
             </CardTitle>
             <CardDescription>
-              Dhadkan AI compared to established cardiovascular risk calculators
+              NEMO AI compared to established cardiovascular risk calculators
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <Alert className="bg-blue-50 dark:bg-blue-950/30 border-blue-200">
               <Info className="h-4 w-4 text-blue-600" />
               <AlertDescription className="text-blue-700 dark:text-blue-300">
-                Dhadkan AI achieves comparable AUC to established risk scores <strong>without requiring blood tests, 
+                NEMO AI achieves comparable AUC to established risk scores <strong>without requiring blood tests, 
                 BP measurement, or clinical data input</strong>—enabling zero-burden population screening.
               </AlertDescription>
             </Alert>
@@ -412,12 +412,12 @@ export const Evidence = () => {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                   <div className="p-2 bg-green-50 dark:bg-green-950/30 rounded">
-                    <span className="font-medium text-green-600">Dhadkan Advantage: </span>
-                    <span className="text-muted-foreground">{bench.dhadkanAdvantage}</span>
+                    <span className="font-medium text-green-600">Nemo Advantage: </span>
+                    <span className="text-muted-foreground">{bench.nemoAdvantage}</span>
                   </div>
                   <div className="p-2 bg-amber-50 dark:bg-amber-950/30 rounded">
-                    <span className="font-medium text-amber-600">Dhadkan Limitation: </span>
-                    <span className="text-muted-foreground">{bench.dhadkanLimitation}</span>
+                    <span className="font-medium text-amber-600">Nemo Limitation: </span>
+                    <span className="text-muted-foreground">{bench.nemoLimitation}</span>
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground mt-2">Target population: {bench.population}</p>

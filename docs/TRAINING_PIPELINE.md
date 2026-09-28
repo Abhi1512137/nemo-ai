@@ -1,4 +1,4 @@
-# Dhadkan AI Training Pipeline Documentation
+# NEMO AI Training Pipeline Documentation
 
 ## Production Training Infrastructure v1.0
 
@@ -561,7 +561,7 @@ augmentation_pipeline = {
 monitoring_config = {
     "logging": {
         "platform": "wandb",  # or tensorboard
-        "project": "dhadkan ai-production",
+        "project": "nemo-ai-production",
         "log_frequency": 100,  # steps
         "log_images": True,
         "log_gradients": True

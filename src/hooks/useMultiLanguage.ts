@@ -1,5 +1,5 @@
 /**
- * Dhadkan AI Multi-Language Support Hook v2.0
+ * NEMO AI Multi-Language Support Hook v2.0
  * 
  * Supports 11 Indian languages with:
  * - Complete UI translations
@@ -69,7 +69,7 @@ const translations: Record<SupportedLanguage, Record<string, string>> = {
     'angle.top': 'Tilt your head forward about 30 degrees to show the top of your head.',
     'angle.guide': 'Angle Guide',
     'angle.degrees': 'degrees',
-    'voice.welcome': 'Welcome to Dhadkan AI heart health screening',
+    'voice.welcome': 'Welcome to NEMO AI heart health screening',
     'voice.takeFrontalPhoto': 'Please take a clear photo of your face looking directly at the camera',
     'voice.takeLeftProfile': 'Now please turn your head 60 degrees to the left and take a photo',
     'voice.takeRightProfile': 'Now please turn your head 60 degrees to the right and take a photo',
@@ -142,7 +142,7 @@ const translations: Record<SupportedLanguage, Record<string, string>> = {
     'angle.right60': 'আপনার মাথা ডান দিকে 60 ডিগ্রি ঘোরান। আপনার কান দৃশ্যমান হওয়া উচিত।',
     'angle.top': 'মাথার উপর দেখাতে প্রায় 30 ডিগ্রি সামনে ঝুঁকুন।',
     'angle.guide': 'কোণ গাইড', 'angle.degrees': 'ডিগ্রি',
-    'voice.welcome': 'Dhadkan AI হার্ট হেলথ স্ক্রিনিংয়ে স্বাগতম',
+    'voice.welcome': 'NEMO AI হার্ট হেলথ স্ক্রিনিংয়ে স্বাগতম',
     'voice.takeFrontalPhoto': 'দয়া করে সরাসরি ক্যামেরার দিকে তাকিয়ে আপনার মুখের একটি স্পষ্ট ছবি তুলুন',
     'voice.takeLeftProfile': 'এখন দয়া করে আপনার মাথা বাম দিকে 60 ডিগ্রি ঘোরান এবং ছবি তুলুন',
     'voice.takeRightProfile': 'এখন দয়া করে আপনার মাথা ডান দিকে 60 ডিগ্রি ঘোরান এবং ছবি তুলুন',
@@ -172,7 +172,7 @@ const translations: Record<SupportedLanguage, Record<string, string>> = {
     'angle.right60': 'మీ తలను కుడివైపు 60 డిగ్రీలు తిప్పండి. మీ చెవి కనిపించాలి.',
     'angle.top': 'తల పైభాగం చూపించడానికి దాదాపు 30 డిగ్రీలు ముందుకు వంచండి.',
     'angle.guide': 'కోణ మార్గదర్శి', 'angle.degrees': 'డిగ్రీలు',
-    'voice.welcome': 'Dhadkan AI హార్ట్ హెల్త్ స్క్రీనింగ్‌కు స్వాగతం',
+    'voice.welcome': 'NEMO AI హార్ట్ హెల్త్ స్క్రీనింగ్‌కు స్వాగతం',
     'voice.takeFrontalPhoto': 'దయచేసి నేరుగా కెమెరా వైపు చూస్తూ మీ ముఖం యొక్క స్పష్టమైన ఫోటో తీయండి',
     'voice.takeLeftProfile': 'ఇప్పుడు దయచేసి మీ తలను ఎడమవైపు 60 డిగ్రీలు తిప్పి ఫోటో తీయండి',
     'voice.takeRightProfile': 'ఇప్పుడు దయచేసి మీ తలను కుడివైపు 60 డిగ్రీలు తిప్పి ఫోటో తీయండి',
@@ -202,7 +202,7 @@ const translations: Record<SupportedLanguage, Record<string, string>> = {
     'angle.right60': 'आपले डोके उजवीकडे 60 अंश वळवा. तुमचे कान दिसले पाहिजे.',
     'angle.top': 'डोक्याचा वरचा भाग दाखवण्यासाठी सुमारे 30 अंश पुढे झुका.',
     'angle.guide': 'कोन मार्गदर्शक', 'angle.degrees': 'अंश',
-    'voice.welcome': 'Dhadkan AI हृदय आरोग्य तपासणीत आपले स्वागत',
+    'voice.welcome': 'NEMO AI हृदय आरोग्य तपासणीत आपले स्वागत',
     'voice.takeFrontalPhoto': 'कृपया थेट कॅमेऱ्याकडे पाहून आपल्या चेहऱ्याचा स्पष्ट फोटो काढा',
     'voice.takeLeftProfile': 'आता कृपया आपले डोके डावीकडे 60 अंश वळवा आणि फोटो काढा',
     'voice.takeRightProfile': 'आता कृपया आपले डोके उजवीकडे 60 अंश वळवा आणि फोटो काढा',
@@ -232,7 +232,7 @@ const translations: Record<SupportedLanguage, Record<string, string>> = {
     'angle.right60': 'உங்கள் தலையை வலதுபுறம் 60 டிகிரி திருப்புங்கள். உங்கள் காது தெரிய வேண்டும்.',
     'angle.top': 'தலையின் மேற்பகுதியைக் காட்ட சுமார் 30 டிகிரி முன்னோக்கி சாய்க்கவும்.',
     'angle.guide': 'கோண வழிகாட்டி', 'angle.degrees': 'டிகிரி',
-    'voice.welcome': 'Dhadkan AI இதய ஆரோக்கிய பரிசோதனைக்கு வரவேற்கிறோம்',
+    'voice.welcome': 'NEMO AI இதய ஆரோக்கிய பரிசோதனைக்கு வரவேற்கிறோம்',
     'voice.takeFrontalPhoto': 'தயவுசெய்து நேரடியாக கேமராவைப் பார்த்து உங்கள் முகத்தின் தெளிவான புகைப்படத்தை எடுக்கவும்',
     'voice.takeLeftProfile': 'இப்போது தயவுசெய்து உங்கள் தலையை இடதுபுறம் 60 டிகிரி திருப்பி புகைப்படம் எடுக்கவும்',
     'voice.takeRightProfile': 'இப்போது தயவுசெய்து உங்கள் தலையை வலதுபுறம் 60 டிகிரி திருப்பி புகைப்படம் எடுக்கவும்',
@@ -262,7 +262,7 @@ const translations: Record<SupportedLanguage, Record<string, string>> = {
     'angle.right60': 'ನಿಮ್ಮ ತಲೆಯನ್ನು ಬಲಕ್ಕೆ 60 ಡಿಗ್ರಿ ತಿರುಗಿಸಿ. ನಿಮ್ಮ ಕಿವಿ ಕಾಣಬೇಕು.',
     'angle.top': 'ತಲೆಯ ಮೇಲ್ಭಾಗ ತೋರಿಸಲು ಸುಮಾರು 30 ಡಿಗ್ರಿ ಮುಂದಕ್ಕೆ ಬಾಗಿ.',
     'angle.guide': 'ಕೋನ ಮಾರ್ಗದರ್ಶಿ', 'angle.degrees': 'ಡಿಗ್ರಿ',
-    'voice.welcome': 'Dhadkan AI ಹೃದಯ ಆರೋಗ್ಯ ಪರೀಕ್ಷೆಗೆ ಸ್ವಾಗತ',
+    'voice.welcome': 'NEMO AI ಹೃದಯ ಆರೋಗ್ಯ ಪರೀಕ್ಷೆಗೆ ಸ್ವಾಗತ',
     'voice.takeFrontalPhoto': 'ದಯವಿಟ್ಟು ನೇರವಾಗಿ ಕ್ಯಾಮೆರಾ ನೋಡಿ ನಿಮ್ಮ ಮುಖದ ಸ್ಪಷ್ಟ ಫೋಟೋ ತೆಗೆಯಿರಿ',
     'voice.takeLeftProfile': 'ಈಗ ದಯವಿಟ್ಟು ನಿಮ್ಮ ತಲೆಯನ್ನು ಎಡಕ್ಕೆ 60 ಡಿಗ್ರಿ ತಿರುಗಿಸಿ ಫೋಟೋ ತೆಗೆಯಿರಿ',
     'voice.takeRightProfile': 'ಈಗ ದಯವಿಟ್ಟು ನಿಮ್ಮ ತಲೆಯನ್ನು ಬಲಕ್ಕೆ 60 ಡಿಗ್ರಿ ತಿರುಗಿಸಿ ಫೋಟೋ ತೆಗೆಯಿರಿ',
@@ -292,7 +292,7 @@ const translations: Record<SupportedLanguage, Record<string, string>> = {
     'angle.right60': 'നിങ്ങളുടെ തല വലത്തേക്ക് 60 ഡിഗ്രി തിരിക്കുക. നിങ്ങളുടെ ചെവി കാണാം.',
     'angle.top': 'തലയുടെ മുകൾഭാഗം കാണിക്കാൻ ഏകദേശം 30 ഡിഗ്രി മുന്നോട്ട് ചായുക.',
     'angle.guide': 'കോൺ ഗൈഡ്', 'angle.degrees': 'ഡിഗ്രി',
-    'voice.welcome': 'Dhadkan AI ഹൃദയാരോഗ്യ പരിശോധനയിലേക്ക് സ്വാഗതം',
+    'voice.welcome': 'NEMO AI ഹൃദയാരോഗ്യ പരിശോധനയിലേക്ക് സ്വാഗതം',
     'voice.takeFrontalPhoto': 'ദയവായി നേരിട്ട് ക്യാമറയിലേക്ക് നോക്കി നിങ്ങളുടെ മുഖത്തിന്റെ വ്യക്തമായ ഫോട്ടോ എടുക്കുക',
     'voice.takeLeftProfile': 'ഇപ്പോൾ ദയവായി നിങ്ങളുടെ തല ഇടത്തേക്ക് 60 ഡിഗ്രി തിരിച്ച് ഫോട്ടോ എടുക്കുക',
     'voice.takeRightProfile': 'ഇപ്പോൾ ദയവായി നിങ്ങളുടെ തല വലത്തേക്ക് 60 ഡിഗ്രി തിരിച്ച് ഫോട്ടോ എടുക്കുക',
@@ -322,7 +322,7 @@ const translations: Record<SupportedLanguage, Record<string, string>> = {
     'angle.right60': 'તમારું માથું જમણે 60 ડિગ્રી ફેરવો. તમારો કાન દેખાવો જોઈએ.',
     'angle.top': 'માથાનો ઉપરનો ભાગ બતાવવા આશરે 30 ડિગ્રી આગળ નમો.',
     'angle.guide': 'ખૂણા માર્ગદર્શિકા', 'angle.degrees': 'ડિગ્રી',
-    'voice.welcome': 'Dhadkan AI હૃદય આરોગ્ય તપાસમાં આપનું સ્વાગત છે',
+    'voice.welcome': 'NEMO AI હૃદય આરોગ્ય તપાસમાં આપનું સ્વાગત છે',
     'voice.takeFrontalPhoto': 'કૃપા કરીને સીધા કૅમેરા તરફ જોઈને તમારા ચહેરાનો સ્પષ્ટ ફોટો લો',
     'voice.takeLeftProfile': 'હવે કૃપા કરીને તમારું માથું ડાબે 60 ડિગ્રી ફેરવો અને ફોટો લો',
     'voice.takeRightProfile': 'હવે કૃપા કરીને તમારું માથું જમણે 60 ડિગ્રી ફેરવો અને ફોટો લો',
@@ -352,7 +352,7 @@ const translations: Record<SupportedLanguage, Record<string, string>> = {
     'angle.right60': 'ଆପଣଙ୍କ ମୁଣ୍ଡ ଡାହାଣକୁ 60 ଡିଗ୍ରୀ ଘୁରାନ୍ତୁ। ଆପଣଙ୍କ କାନ ଦିଶୁଥିବା ଉଚିତ।',
     'angle.top': 'ମୁଣ୍ଡ ଉପର ଦେଖାଇବାକୁ ପ୍ରାୟ 30 ଡିଗ୍ରୀ ଆଗକୁ ନମନ୍ତୁ।',
     'angle.guide': 'କୋଣ ମାର୍ଗଦର୍ଶିକା', 'angle.degrees': 'ଡିଗ୍ରୀ',
-    'voice.welcome': 'Dhadkan AI ହୃଦୟ ସ୍ୱାସ୍ଥ୍ୟ ସ୍କ୍ରିନିଂରେ ସ୍ୱାଗତ',
+    'voice.welcome': 'NEMO AI ହୃଦୟ ସ୍ୱାସ୍ଥ୍ୟ ସ୍କ୍ରିନିଂରେ ସ୍ୱାଗତ',
     'voice.takeFrontalPhoto': 'ଦୟାକରି ସିଧା କ୍ୟାମେରା ଆଡ଼କୁ ଦେଖି ଆପଣଙ୍କ ମୁହଁର ଏକ ସ୍ପଷ୍ଟ ଫଟୋ ଉଠାନ୍ତୁ',
     'voice.takeLeftProfile': 'ବର୍ତ୍ତମାନ ଦୟାକରି ଆପଣଙ୍କ ମୁଣ୍ଡ ବାମକୁ 60 ଡିଗ୍ରୀ ଘୁରାନ୍ତୁ ଏବଂ ଫଟୋ ଉଠାନ୍ତୁ',
     'voice.takeRightProfile': 'ବର୍ତ୍ତମାନ ଦୟାକରି ଆପଣଙ୍କ ମୁଣ୍ଡ ଡାହାଣକୁ 60 ଡିଗ୍ରୀ ଘୁରାନ୍ତୁ ଏବଂ ଫଟୋ ଉଠାନ୍ତୁ',
@@ -382,7 +382,7 @@ const translations: Record<SupportedLanguage, Record<string, string>> = {
     'angle.right60': 'আপোনাৰ মূৰ সোঁফালে 60 ডিগ্ৰী ঘূৰাওক। আপোনাৰ কাণ দেখা যোৱা উচিত।',
     'angle.top': 'মূৰৰ ওপৰভাগ দেখাবলৈ প্ৰায় 30 ডিগ্ৰী আগলৈ হেলাওক।',
     'angle.guide': 'কোণ গাইড', 'angle.degrees': 'ডিগ্ৰী',
-    'voice.welcome': 'Dhadkan AI হৃদয় স্বাস্থ্য পৰীক্ষালৈ স্বাগতম',
+    'voice.welcome': 'NEMO AI হৃদয় স্বাস্থ্য পৰীক্ষালৈ স্বাগতম',
     'voice.takeFrontalPhoto': 'অনুগ্ৰহ কৰি পোনে কেমেৰাৰ ফালে চাই আপোনাৰ মুখৰ এখন স্পষ্ট ফটো তোলক',
     'voice.takeLeftProfile': 'এতিয়া অনুগ্ৰহ কৰি আপোনাৰ মূৰ বাওঁফালে 60 ডিগ্ৰী ঘূৰাওক আৰু ফটো তোলক',
     'voice.takeRightProfile': 'এতিয়া অনুগ্ৰহ কৰি আপোনাৰ মূৰ সোঁফালে 60 ডিগ্ৰী ঘূৰাওক আৰু ফটো তোলক',
@@ -418,7 +418,7 @@ export function useMultiLanguage() {
         if (voices.length > 0) {
           voicesRef.current = voices;
           voicesLoadedRef.current = true;
-          console.log(`[Dhadkan TTS] Loaded ${voices.length} voices`);
+          console.log(`[Nemo TTS] Loaded ${voices.length} voices`);
         }
       };
       
@@ -468,7 +468,7 @@ export function useMultiLanguage() {
   // Robust TTS with multi-strategy voice matching
   const speak = useCallback((text: string, options?: { rate?: number; pitch?: number }) => {
     if (!speechSynthesis) {
-      console.warn('[Dhadkan TTS] SpeechSynthesis not available');
+      console.warn('[Nemo TTS] SpeechSynthesis not available');
       return;
     }
     
@@ -518,10 +518,10 @@ export function useMultiLanguage() {
       
       if (voice) {
         utterance.voice = voice;
-        console.log(`[Dhadkan TTS] Speaking ${langInfo?.name} with voice: ${voice.name} (${voice.lang})`);
+        console.log(`[Nemo TTS] Speaking ${langInfo?.name} with voice: ${voice.name} (${voice.lang})`);
       } else {
         // Set lang code and let browser handle it
-        console.log(`[Dhadkan TTS] No voice found for ${langInfo?.name}. Using lang="${voiceCode}" — browser default.`);
+        console.log(`[Nemo TTS] No voice found for ${langInfo?.name}. Using lang="${voiceCode}" — browser default.`);
       }
       
       utterance.onstart = () => setIsSpeaking(true);
@@ -529,7 +529,7 @@ export function useMultiLanguage() {
       utterance.onerror = (e) => {
         const err = e as SpeechSynthesisErrorEvent;
         if (err.error !== 'interrupted' && err.error !== 'canceled') {
-          console.warn('[Dhadkan TTS] Error:', err.error);
+          console.warn('[Nemo TTS] Error:', err.error);
         }
         setIsSpeaking(false);
       };
@@ -572,11 +572,11 @@ export function useMultiLanguage() {
 
   const switchLanguage = useCallback((lang: SupportedLanguage) => {
     setCurrentLanguage(lang);
-    localStorage.setItem('dhadkan ai-language', lang);
+    localStorage.setItem('nemo-ai-language', lang);
   }, []);
 
   useEffect(() => {
-    const saved = localStorage.getItem('dhadkan ai-language') as SupportedLanguage;
+    const saved = localStorage.getItem('nemo-ai-language') as SupportedLanguage;
     if (saved && SUPPORTED_LANGUAGES.some(l => l.code === saved)) {
       setCurrentLanguage(saved);
     }
