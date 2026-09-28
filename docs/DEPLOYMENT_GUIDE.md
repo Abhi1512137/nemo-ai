@@ -1,4 +1,4 @@
-# Dhadkan AI Deployment Guide
+# NEMO AI Deployment Guide
 
 ## PHC / ASHA Campaign Deployment
 
@@ -37,7 +37,7 @@ Optional Accessories:
 
 ```bash
 # Android Installation
-1. Download APK from: https://dhadkan ai.app/download/android
+1. Download APK from: https://nemo-ai.app/download/android
 2. Enable "Install from Unknown Sources" in Settings > Security
 3. Install the APK
 4. Grant required permissions:
@@ -47,7 +47,7 @@ Optional Accessories:
    - Microphone (for voice UI)
 
 # iOS Installation
-1. Install via TestFlight: https://dhadkan ai.app/download/ios
+1. Install via TestFlight: https://nemo-ai.app/download/ios
 2. Or scan QR code provided by deployment coordinator
 3. Trust the developer certificate in Settings > General > Device Management
 
@@ -99,7 +99,7 @@ Logistics:
    □ If low: sync completed screenings OR clear old synced data
 
 3. APP CHECK
-   □ Launch Dhadkan AI app
+   □ Launch NEMO AI app
    □ Verify model is loaded (green indicator)
    □ Run "Self-Test" from Settings menu
    □ Confirm offline mode is working
@@ -120,7 +120,7 @@ Logistics:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                    Dhadkan AI Screening Flow                        │
+│                    NEMO AI Screening Flow                        │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                  │
 │  1. REGISTRATION (2-3 min)                                       │
@@ -311,11 +311,11 @@ HIGH (Band 5) - Red:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                     Dhadkan AI REFERRAL SLIP                        │
+│                     NEMO AI REFERRAL SLIP                        │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                  │
 │  Patient: [Name]                   Date: [DD/MM/YYYY]           │
-│  Age/Sex: [XX]/[M/F]               ID: [Dhadkan-XXXXX]             │
+│  Age/Sex: [XX]/[M/F]               ID: [Nemo-XXXXX]             │
 │  Village: [Name]                   Referral: [PRIORITY]          │
 │                                                                  │
 │  ┌─────────────┐                                                │
@@ -489,7 +489,7 @@ Monthly:
 Technical Support:
   Phone: 1800-XXX-XXXX (toll-free)
   WhatsApp: +91-XXXXX-XXXXX
-  Email: support@dhadkan ai.health
+  Email: support@nemo-ai.health
   Hours: 8 AM - 8 PM IST, Mon-Sat
 
 Escalation:
@@ -503,7 +503,7 @@ Medical Emergency:
 
 App Feedback:
   In-app: Settings > Feedback
-  Or email: feedback@dhadkan ai.health
+  Or email: feedback@nemo-ai.health
 ```
 
 ---
@@ -512,7 +512,7 @@ App Feedback:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│              Dhadkan AI QUICK REFERENCE CARD                        │
+│              NEMO AI QUICK REFERENCE CARD                        │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                  │
 │  STARTUP: Launch App → Green Light → Start Screening            │
@@ -538,4 +538,4 @@ App Feedback:
 ---
 
 *Document Version: 1.0 | Last Updated: January 2026*
-*For the latest version, check: https://dhadkan ai.health/docs/deployment*
+*For the latest version, check: https://nemo-ai.health/docs/deployment*

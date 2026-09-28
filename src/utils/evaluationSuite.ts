@@ -1,5 +1,5 @@
 /**
- * Dhadkan AI Evaluation Suite
+ * NEMO AI Evaluation Suite
  * Comprehensive metrics computation for CAD screening validation
  * Production-grade evaluation with multi-center, per-language, per-device breakdowns
  */
@@ -538,7 +538,7 @@ export class EvaluationPipeline {
       metadata: {
         evaluationDate: new Date().toISOString(),
         totalSamples: this.samples.length,
-        modelVersion: 'Dhadkan AI v4.0 Production'
+        modelVersion: 'NEMO AI v4.0 Production'
       },
       primaryMetrics: {
         auc: results.overall.auc.toFixed(4),

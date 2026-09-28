@@ -1,5 +1,5 @@
 /**
- * Dhadkan AI Image Quality Assessment System
+ * NEMO AI Image Quality Assessment System
  * 
  * Real-time assessment of facial photo quality for clinical screening.
  * Checks: brightness, blur, face alignment, lighting uniformity, resolution.

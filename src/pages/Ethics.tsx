@@ -113,7 +113,7 @@ export const Ethics = () => {
     },
     {
       measure: "Human-in-the-Loop Design",
-      description: "Dhadkan AI is designed as a decision support tool for healthcare workers, not an autonomous system.",
+      description: "NEMO AI is designed as a decision support tool for healthcare workers, not an autonomous system.",
       enforcement: "Workflow design requires human interpretation. No automated referrals without human review. No direct-to-patient autonomous diagnosis.",
       auditability: "All recommendations require human acknowledgment."
     },
@@ -173,7 +173,7 @@ export const Ethics = () => {
             Ethics, Privacy & Bias Disclosure
           </h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Complete transparency about how Dhadkan AI handles sensitive biometric data, 
+            Complete transparency about how NEMO AI handles sensitive biometric data, 
             known algorithmic biases, and safeguards against automation complacency.
           </p>
           <Badge variant="outline" className="mt-4">
@@ -186,7 +186,7 @@ export const Ethics = () => {
           <ShieldAlert className="h-6 w-6" />
           <AlertTitle className="text-lg font-bold">Preventing Automation Complacency</AlertTitle>
           <AlertDescription className="mt-3 space-y-2">
-            <p><strong>Dhadkan AI is safer than many deployed AI tools precisely because it limits itself.</strong></p>
+            <p><strong>NEMO AI is safer than many deployed AI tools precisely because it limits itself.</strong></p>
             <ul className="list-disc list-inside space-y-1 text-sm mt-2">
               <li>A "low risk" result does <strong>NOT</strong> guarantee absence of CAD. NPV is ~73%.</li>
               <li>An "elevated risk" result does <strong>NOT</strong> confirm disease. PPV is ~64%.</li>
@@ -284,7 +284,7 @@ export const Ethics = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-muted-foreground">
-              Before using Dhadkan AI, users must explicitly acknowledge and consent to the following:
+              Before using NEMO AI, users must explicitly acknowledge and consent to the following:
             </p>
             
             <div className="space-y-3">
@@ -426,7 +426,7 @@ export const Ethics = () => {
             <Alert className="mt-6 border-blue-200 bg-blue-50 dark:bg-blue-950/30">
               <Globe className="h-4 w-4 text-blue-600" />
               <AlertDescription className="text-blue-800 dark:text-blue-200">
-                <strong>Current Status:</strong> Dhadkan AI is a research prototype. It has not received 
+                <strong>Current Status:</strong> NEMO AI is a research prototype. It has not received 
                 formal regulatory approval as a medical device. Clinical validation studies and 
                 regulatory submissions would be required before deployment as a certified medical device.
               </AlertDescription>
@@ -477,7 +477,7 @@ export const Ethics = () => {
             <Shield className="h-8 w-8 text-primary mx-auto mb-4" />
             <h3 className="font-bold text-lg mb-2">Our Commitment</h3>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Dhadkan AI is designed to be safer than many deployed AI tools precisely because it 
+              NEMO AI is designed to be safer than many deployed AI tools precisely because it 
               acknowledges what it cannot do. We prioritize transparency over marketing claims, 
               conservative estimates over confident predictions, and human oversight over automation. 
               This is not a limitation—it is the foundation of responsible AI in healthcare.
