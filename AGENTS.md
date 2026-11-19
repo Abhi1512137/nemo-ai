@@ -1,0 +1,1 @@
+Use the Babel-based Vite React plugin instead of SWC so builds do not depend on native SWC binding installation.
