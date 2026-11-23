@@ -1,2 +1,2 @@
 Use the Babel-based Vite React plugin instead of SWC so builds do not depend on native SWC binding installation.
-Keep the Vite config as a static object with a literal plugins array so Wrangler can inject its Cloudflare plugin.
+Keep the Vite config as a static object with a literal plugins array and include Cloudflare's Vite plugin directly, avoiding Wrangler auto-setup edits.
